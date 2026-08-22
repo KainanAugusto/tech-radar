@@ -1,0 +1,258 @@
+// Tech Radar — schema.
+//
+// Regra de ouro deste schema: **coluna se adiciona depois, historico nao**.
+// Se um contador vem de graca na mesma resposta da GitHub API, ele e gravado
+// agora mesmo que nenhuma feature use hoje — porque a serie historica que
+// voce nao coletou nao existe em lugar nenhum para recuperar depois.
+//
+// Explicacao campo a campo em docs/MODELO-DE-DADOS.md.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ─────────────────────────────────────────────────────────────────────
+// Enums
+// ─────────────────────────────────────────────────────────────────────
+
+/// Curadoria manual. Um repo tem N categorias (hono = BACKEND + WEB).
+enum Category {
+  WEB
+  FRONTEND
+  BACKEND
+  FULLSTACK
+  DATABASE
+  DEVOPS
+  AI_ML
+  MOBILE
+  DESKTOP
+  CLI
+}
+
+/// SEED       = entrou por data/repos.yaml (curadoria).
+/// DISCOVERED = entrou pelo job semanal de discovery.
+enum RepoSource {
+  SEED
+  DISCOVERED
+}
+
+/// LIVE     = coletado pelo cron diario. Todos os contadores presentes.
+/// BACKFILL = reconstruido de timestamps de stargazers. **So `stars`.**
+///            Forks/contributors/issues nao tem historico em nenhuma API.
+enum SnapshotSource {
+  LIVE
+  BACKFILL
+}
+
+/// Quanto historico existe para este repo. Controla o que a UI pode exibir.
+/// BUILDING = < 7d  (sem growth)
+/// PARTIAL  = 7..29 (growth em janela de 7d, sem momentum)
+/// FULL     = >= 30 (growth 30d + momentum)
+enum HistoryQuality {
+  BUILDING
+  PARTIAL
+  FULL
+}
+
+enum CollectorRunKind {
+  DAILY_SNAPSHOT
+  BACKFILL
+  DISCOVERY
+}
+
+enum CollectorRunStatus {
+  RUNNING
+  SUCCESS
+  PARTIAL
+  FAILED
+}
+
+// ─────────────────────────────────────────────────────────────────────
+// Repositorio monitorado
+// ─────────────────────────────────────────────────────────────────────
+
+model Repository {
+  id String @id @default(cuid())
+
+  /// Chave real. Imutavel no GitHub: sobrevive a rename de owner e de repo.
+  /// NUNCA identifique um repo por owner/name no codigo de coleta.
+  githubId Int @unique
+
+  owner       String
+  name        String
+  description String?
+  url         String
+  homepage    String?
+
+  /// Linguagem *primaria*, decidida pelo GitHub por contagem de bytes.
+  /// E uma so, e muda com o tempo (bun ja reportou Zig, hoje reporta Rust).
+  /// Nao trate como "a linguagem do projeto".
+  language String?
+
+  categories Category[]
+  source     RepoSource @default(SEED)
+
+  /// Arquivado no GitHub. Continua sendo coletado, mas nunca e Hidden Gem
+  /// e sai do Trending.
+  archived Boolean @default(false)
+
+  /// false quando a coleta recebe 404 (repo deletado ou tornado privado).
+  /// Preserva o historico ja coletado em vez de apagar a linha.
+  active Boolean @default(true)
+
+  pushedAt        DateTime?
+  githubCreatedAt DateTime?
+
+  /// Primeira vez que este repo entrou no radar. Base do `daysTracked`.
+  firstSeenAt DateTime @default(now())
+
+  lastFetchedAt   DateTime?
+  fetchErrorCount Int       @default(0)
+  lastFetchError  String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  snapshots Snapshot[]
+  metrics   RepositoryMetrics?
+
+  @@unique([owner, name])
+  @@index([active, archived])
+  @@index([language])
+}
+
+// ─────────────────────────────────────────────────────────────────────
+// Snapshot diario — a unica tabela que cresce
+// ─────────────────────────────────────────────────────────────────────
+
+model Snapshot {
+  id           String     @id @default(cuid())
+  repositoryId String
+  repository   Repository @relation(fields: [repositoryId], references: [id], onDelete: Cascade)
+
+  /// Data UTC, sem hora. Ver TZ=UTC em .env.example.
+  date DateTime @db.Date
+
+  /// Unico contador nao-nullable: e o unico com backfill possivel,
+  /// logo o unico garantido em todo snapshot.
+  stars Int
+
+  forks Int?
+
+  /// Aproximado. O GitHub identifica contributor por e-mail de autor e
+  /// so resolve os ~500 primeiros para contas reais. Nao use como
+  /// numero exato de pessoas.
+  contributors Int?
+
+  /// Nome honesto: `open_issues_count` da GitHub API **inclui pull requests**.
+  /// Verificado em honojs/hono: 365 = 262 issues + 103 PRs.
+  /// Separar custaria 2 requests de Search por repo — nao vale (ADR-0002).
+  openIssuesAndPrs Int?
+
+  /// Commits nos ultimos 30d. Obtido em 1 request pelo header Link,
+  /// sem armazenar commit nenhum. Alimenta o componente "atividade".
+  commits30d Int?
+
+  /// `subscribers_count`. Vem de graca na mesma resposta; nao usado no
+  /// score do MVP. Gravado agora porque historico nao tem backfill.
+  watchers Int?
+
+  source SnapshotSource @default(LIVE)
+
+  createdAt DateTime @default(now())
+
+  /// Torna o cron idempotente: rodar duas vezes no mesmo dia faz upsert,
+  /// nao duplica. Tambem protege contra duas replicas do container.
+  @@unique([repositoryId, date])
+  @@index([repositoryId, date])
+  @@index([date])
+}
+
+// ─────────────────────────────────────────────────────────────────────
+// Metricas derivadas — recalculadas apos cada coleta
+// ─────────────────────────────────────────────────────────────────────
+
+/// Nao e otimizacao prematura: o score usa ranking percentil, que exige
+/// uma passada sobre o conjunto inteiro. Como o calculo e batch por
+/// natureza, guardar o resultado torna toda a API de leitura uma query
+/// simples e cacheavel. Formulas em docs/REGRAS-DE-NEGOCIO.md.
+model RepositoryMetrics {
+  id           String     @id @default(cuid())
+  repositoryId String     @unique
+  repository   Repository @relation(fields: [repositoryId], references: [id], onDelete: Cascade)
+
+  computedAt DateTime
+
+  // Valores correntes, copiados do snapshot mais recente.
+  stars            Int
+  forks            Int?
+  contributors     Int?
+  openIssuesAndPrs Int?
+  commits30d       Int?
+  watchers         Int?
+
+  // Deltas absolutos — o que a UI exibe como valor secundario ("+912 stars").
+  starsDelta7         Int?
+  starsDelta30        Int?
+  starsPct30          Float?
+  forksDelta30        Int?
+  contributorsDelta30 Int?
+
+  // Taxas amortecidas (agora-antes)/(antes+K). Guardadas para o breakdown
+  // do score na pagina de detalhe e em /methodology.
+  starsRate7         Float?
+  starsRate30        Float?
+  forksRate30        Float?
+  contributorsRate30 Float?
+
+  // Scores finais, 0..100.
+  growthScore    Int?
+  momentumScore  Int?
+  hiddenGemScore Int?
+
+  // Proveniencia: sem isso o score e uma caixa preta.
+  daysTracked    Int
+  historyQuality HistoryQuality
+
+  /// Quais componentes entraram no growthScore e com que peso
+  /// renormalizado. E o que permite a UI mostrar "score parcial:
+  /// baseado so em stars" em vez de fingir precisao.
+  scoreComponents Json?
+
+  @@index([growthScore])
+  @@index([hiddenGemScore])
+  @@index([momentumScore])
+}
+
+// ─────────────────────────────────────────────────────────────────────
+// Observabilidade dos jobs
+// ─────────────────────────────────────────────────────────────────────
+
+/// Sem esta tabela e impossivel responder "por que ha um gap em 12/03?".
+/// Tambem alimenta o "last updated" do dashboard.
+model CollectorRun {
+  id     String             @id @default(cuid())
+  kind   CollectorRunKind
+  status CollectorRunStatus @default(RUNNING)
+
+  startedAt  DateTime  @default(now())
+  finishedAt DateTime?
+
+  reposProcessed   Int @default(0)
+  reposOk          Int @default(0)
+  reposFailed      Int @default(0)
+  snapshotsWritten Int @default(0)
+
+  requestsUsed       Int  @default(0)
+  rateLimitRemaining Int?
+
+  error String?
+
+  @@index([kind, startedAt])
+  @@index([startedAt])
+}

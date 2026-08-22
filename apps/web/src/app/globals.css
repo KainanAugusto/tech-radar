@@ -1,0 +1,161 @@
+/*
+ * v4: um único @import "tailwindcss" substitui as 3 diretivas @tailwind de
+ * v3 (base/components/utilities) — a sintaxe antiga foi REMOVIDA em v4 e é
+ * por isso que o Preflight não estava resetando <button>/<input> nativos
+ * (bug real, pego via getComputedStyle no browser: Ghost/Outline mostravam
+ * cor nativa preta em vez de herdar text-foreground). O CLI do shadcn
+ * gerou a sintaxe antiga por engano — confirmado contra o guia oficial.
+ */
+@import 'tailwindcss';
+@import 'tw-animate-css';
+@import 'shadcn/tailwind.css';
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * Identidade "radar instrumento" — docs/DESIGN.md § 5, ADR-0009.
+ * Fósforo âmbar sobre azul-ardósia quase preto, não o par preto+verde-neon
+ * que já é piso comum de ferramenta de dev. Dark é a experiência primária
+ * (a metáfora é inerentemente noturna); light é adaptação honesta dos
+ * mesmos tokens, não um segundo desenho.
+ */
+@theme inline {
+  /* Nomes de origem (--*-font-family) vêm do next/font em layout.tsx e são
+     DIFERENTES dos tokens de utilitário (--font-*) de propósito — mesmo
+     nome nos dois lados vira auto-referência e nunca resolve. */
+  --font-sans: var(--body-font-family);
+  --font-display: var(--display-font-family);
+  --font-mono: var(--mono-font-family);
+
+  --color-background: var(--bg);
+  --color-foreground: var(--text);
+  --color-card: var(--surface);
+  --color-card-foreground: var(--text);
+  --color-popover: var(--surface);
+  --color-popover-foreground: var(--text);
+  --color-primary: var(--signal-amber);
+  --color-primary-foreground: var(--on-amber);
+  --color-secondary: var(--surface);
+  --color-secondary-foreground: var(--text);
+  --color-muted: var(--surface);
+  --color-muted-foreground: var(--text-muted);
+  --color-accent: var(--signal-cyan);
+  --color-accent-foreground: var(--on-cyan);
+  --color-destructive: var(--signal-danger);
+  --color-destructive-foreground: var(--on-danger);
+  --color-border: var(--border);
+  --color-input: var(--border);
+  --color-ring: var(--signal-amber);
+
+  /* Tokens de domínio — usados direto pelos componentes de score/radar. */
+  --color-signal-amber: var(--signal-amber);
+  --color-signal-cyan: var(--signal-cyan);
+  --color-signal-danger: var(--signal-danger);
+  --color-surface: var(--surface);
+
+  /* Raio quase zero (instrumento, não card-de-SaaS). Badges pedem
+     rounded-full explicitamente — exceção deliberada, não global. */
+  --radius-sm: 2px;
+  --radius-md: 2px;
+  --radius-lg: 2px;
+  --radius-xl: 4px;
+}
+
+:root {
+  --bg: #eef1f4;
+  --surface: #ffffff;
+  --border: #d8dee6;
+  --text: #14181d;
+  --text-muted: #5b6472;
+
+  --signal-amber: #c97a1a;
+  --signal-cyan: #0891a8;
+  --signal-danger: #dc2626;
+
+  --on-amber: #14181d;
+  --on-cyan: #f5fbfc;
+  --on-danger: #fef2f2;
+}
+
+/*
+ * Dark é a experiência primária e totalmente desenhada — não um segundo
+ * tema opcional. Ver ADR-0009.
+ */
+.dark {
+  --bg: #0a0e12;
+  --surface: #12171d;
+  --border: #1f2731;
+  --text: #e8e6e1;
+  --text-muted: #8b92a0;
+
+  --signal-amber: #ffb454;
+  --signal-cyan: #67e8f9;
+  --signal-danger: #f87171;
+
+  --on-amber: #0a0e12;
+  --on-cyan: #0a0e12;
+  --on-danger: #0a0e12;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans;
+  }
+
+  /*
+   * Regra vinda dos dados, não do gosto (DESIGN.md § 5): todo número em
+   * mono com largura tabular. Uma tabela de ranking com números que dançam
+   * na horizontal a cada linha é ilegível, e este produto é quase todo
+   * tabela de ranking.
+   */
+  .font-data {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/*
+ * Barra de progresso de leitura em /methodology — scroll-linked, funcional
+ * (reflete posição real na página), não decorativo. CSS nativo puro, sem JS:
+ * `animation-timeline: scroll()` já cobre o efeito inteiro (pesquisa de
+ * técnicas de scroll do plano). Sem suporte (Firefox em 2026), degrada pra
+ * um traço estático — inerte, mas não quebrado.
+ */
+.scroll-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 50;
+  height: 2px;
+  width: 100%;
+  transform-origin: left;
+  background: var(--signal-amber);
+}
+
+@supports (animation-timeline: scroll()) {
+  .scroll-progress {
+    transform: scaleX(0);
+    animation: scroll-progress-grow auto linear;
+    animation-timeline: scroll(root);
+  }
+}
+
+@keyframes scroll-progress-grow {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scroll-progress {
+    animation: none;
+    transform: scaleX(0);
+  }
+}

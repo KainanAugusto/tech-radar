@@ -1,0 +1,20 @@
+node_modules
+**/node_modules
+dist
+**/dist
+.next
+**/.next
+out
+coverage
+
+# Segredos: nunca devem entrar em layer de imagem (COPY . . nos Dockerfiles
+# copia o contexto inteiro; sem isto, GITHUB_TOKEN vai parar dentro da imagem).
+.env
+.env.local
+.env.*.local
+
+*.log
+.DS_Store
+.git
+.idea
+.vscode

@@ -1,0 +1,13 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    // CJS de propósito, não ESM: os dois únicos consumidores (apps/api em
+    // NestJS/CommonJS, apps/web via bundler do Next) lidam bem com CJS: um
+    // pacote interno com 2 consumidores não justifica build dual ESM+CJS.
+    "module": "CommonJS",
+    "moduleResolution": "Node",
+    "outDir": "./dist",
+    "rootDir": "./src"
+  },
+  "include": ["src/**/*"]
+}

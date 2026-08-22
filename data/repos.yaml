@@ -1,0 +1,191 @@
+# Curadoria do Tech Radar
+#
+# Esta lista é a BASE do radar: projetos grandes e estabelecidos, escolhidos à
+# mão. Aplicada por `pnpm seed`, que é idempotente e pode rodar quantas vezes
+# quiser.
+#
+# ── Como o seed trata cada entrada ───────────────────────────────────────────
+#   • Resolve `repo` na GitHub API e grava por `githubId` (imutável).
+#   • Segue 301 e corrige `owner/name` automaticamente.
+#   • Falha ruidosamente em 404, listando as entradas que não existem.
+#   • `categories` é a ÚNICA informação que não vem da API. É curadoria.
+#
+# ── Sobre renames ────────────────────────────────────────────────────────────
+# Numa amostra de 45 entradas verificadas em 2026-08-17, **7 estavam com o slug
+# errado** (~15%): redwoodjs/redwood → redwoodjs/graphql, unjs/nitro →
+# nitrojs/nitro, unjs/h3 → h3js/h3, prql/prql → PRQL/prql,
+# tursodatabase/limbo → tursodatabase/turso, dokploy → Dokploy.
+# É por isso que a identidade no banco é `githubId` e nunca `owner/name`.
+#
+# ── Hidden Gems NÃO vem daqui ────────────────────────────────────────────────
+# Tentativa medida: dos 45 repos verificados, apenas UM (h3js/h3, 5.410 stars)
+# cai na faixa de elegibilidade de gem (200–8.000). Projeto que se conhece de
+# cabeça não é escondido — é a definição do problema. Hidden Gems depende do
+# job semanal de discovery. Ver docs/adr/0006.
+#
+# Categorias válidas: WEB FRONTEND BACKEND FULLSTACK DATABASE DEVOPS
+#                     AI_ML MOBILE DESKTOP CLI
+
+version: 1
+
+repositories:
+  # ── Frontend / Web ─────────────────────────────────────────────────────────
+  - { repo: vercel/next.js,          categories: [FRONTEND, FULLSTACK, WEB] }
+  - { repo: facebook/react,          categories: [FRONTEND, WEB] }
+  - { repo: vuejs/core,              categories: [FRONTEND, WEB] }
+  - { repo: sveltejs/svelte,         categories: [FRONTEND, WEB] }
+  - { repo: withastro/astro,         categories: [FRONTEND, FULLSTACK, WEB] }
+  - { repo: remix-run/remix,         categories: [FULLSTACK, WEB] }
+  - { repo: solidjs/solid,           categories: [FRONTEND, WEB] }
+  - { repo: angular/angular,         categories: [FRONTEND, WEB] }
+  - { repo: nuxt/nuxt,               categories: [FRONTEND, FULLSTACK, WEB] }
+  - { repo: preactjs/preact,         categories: [FRONTEND, WEB] }
+  - { repo: alpinejs/alpine,         categories: [FRONTEND, WEB] }
+  - { repo: qwikdev/qwik,            categories: [FRONTEND, WEB] }
+  - { repo: TanStack/router,         categories: [FRONTEND, WEB] }
+  - { repo: tailwindlabs/tailwindcss, categories: [FRONTEND, WEB] }
+  - { repo: shadcn-ui/ui,            categories: [FRONTEND, WEB] }
+
+  # ── Build / toolchain ──────────────────────────────────────────────────────
+  - { repo: vitejs/vite,             categories: [FRONTEND, CLI] }
+  - { repo: evanw/esbuild,           categories: [FRONTEND, CLI] }
+  - { repo: rollup/rollup,           categories: [FRONTEND, CLI] }
+  - { repo: webpack/webpack,         categories: [FRONTEND, CLI] }
+  - { repo: swc-project/swc,         categories: [FRONTEND, CLI] }
+  - { repo: biomejs/biome,           categories: [FRONTEND, CLI] }
+  - { repo: oxc-project/oxc,         categories: [FRONTEND, CLI] }
+  - { repo: rolldown/rolldown,       categories: [FRONTEND, CLI] }
+  - { repo: pnpm/pnpm,               categories: [CLI] }
+  - { repo: astral-sh/uv,            categories: [CLI] }
+  - { repo: astral-sh/ruff,          categories: [CLI] }
+
+  # ── Backend ────────────────────────────────────────────────────────────────
+  - { repo: honojs/hono,             categories: [BACKEND, WEB] }
+  - { repo: nestjs/nest,             categories: [BACKEND, WEB] }
+  - { repo: expressjs/express,       categories: [BACKEND, WEB] }
+  - { repo: fastify/fastify,         categories: [BACKEND, WEB] }
+  - { repo: fastapi/fastapi,         categories: [BACKEND, WEB] }
+  - { repo: django/django,           categories: [BACKEND, FULLSTACK, WEB] }
+  - { repo: rails/rails,             categories: [BACKEND, FULLSTACK, WEB] }
+  - { repo: laravel/laravel,         categories: [BACKEND, FULLSTACK, WEB] }
+  - { repo: gin-gonic/gin,           categories: [BACKEND, WEB] }
+  - { repo: actix/actix-web,         categories: [BACKEND, WEB] }
+  - { repo: tokio-rs/axum,           categories: [BACKEND, WEB] }
+  - { repo: spring-projects/spring-boot, categories: [BACKEND] }
+  - { repo: elysiajs/elysia,         categories: [BACKEND, WEB] }
+  - { repo: h3js/h3,                 categories: [BACKEND, WEB] }
+  - { repo: nitrojs/nitro,           categories: [BACKEND, FULLSTACK] }
+  - { repo: Effect-TS/effect,        categories: [BACKEND] }
+
+  # ── Runtimes ───────────────────────────────────────────────────────────────
+  - { repo: oven-sh/bun,             categories: [BACKEND, CLI] }
+  - { repo: denoland/deno,           categories: [BACKEND, CLI] }
+  - { repo: nodejs/node,             categories: [BACKEND] }
+
+  # ── Database ───────────────────────────────────────────────────────────────
+  - { repo: postgres/postgres,       categories: [DATABASE] }
+  - { repo: duckdb/duckdb,           categories: [DATABASE] }
+  - { repo: sqlite/sqlite,           categories: [DATABASE] }
+  - { repo: drizzle-team/drizzle-orm, categories: [DATABASE, BACKEND] }
+  - { repo: prisma/prisma,           categories: [DATABASE, BACKEND] }
+  - { repo: typeorm/typeorm,         categories: [DATABASE, BACKEND] }
+  - { repo: redis/redis,             categories: [DATABASE] }
+  - { repo: valkey-io/valkey,        categories: [DATABASE] }
+  - { repo: ClickHouse/ClickHouse,   categories: [DATABASE] }
+  - { repo: pingcap/tidb,            categories: [DATABASE] }
+  - { repo: cockroachdb/cockroach,   categories: [DATABASE] }
+  - { repo: surrealdb/surrealdb,     categories: [DATABASE] }
+  - { repo: supabase/supabase,       categories: [DATABASE, BACKEND, FULLSTACK] }
+  - { repo: pocketbase/pocketbase,   categories: [DATABASE, BACKEND] }
+  - { repo: tursodatabase/turso,     categories: [DATABASE] }
+  - { repo: tursodatabase/libsql,    categories: [DATABASE] }
+  - { repo: apache/datafusion,       categories: [DATABASE] }
+  - { repo: risingwavelabs/risingwave, categories: [DATABASE] }
+  - { repo: databendlabs/databend,   categories: [DATABASE] }
+  - { repo: paradedb/paradedb,       categories: [DATABASE] }
+  - { repo: electric-sql/electric,   categories: [DATABASE] }
+  - { repo: quickwit-oss/quickwit,   categories: [DATABASE] }
+  - { repo: PRQL/prql,               categories: [DATABASE, CLI] }
+
+  # ── DevOps ─────────────────────────────────────────────────────────────────
+  - { repo: moby/moby,               categories: [DEVOPS] }
+  - { repo: kubernetes/kubernetes,   categories: [DEVOPS] }
+  - { repo: hashicorp/terraform,     categories: [DEVOPS, CLI] }
+  - { repo: ansible/ansible,         categories: [DEVOPS] }
+  - { repo: grafana/grafana,         categories: [DEVOPS] }
+  - { repo: prometheus/prometheus,   categories: [DEVOPS] }
+  - { repo: traefik/traefik,         categories: [DEVOPS] }
+  - { repo: caddyserver/caddy,       categories: [DEVOPS] }
+  - { repo: containers/podman,       categories: [DEVOPS, CLI] }
+  - { repo: helm/helm,               categories: [DEVOPS, CLI] }
+  - { repo: argoproj/argo-cd,        categories: [DEVOPS] }
+  - { repo: pulumi/pulumi,           categories: [DEVOPS, CLI] }
+  - { repo: basecamp/kamal,          categories: [DEVOPS, CLI] }
+  - { repo: Dokploy/dokploy,         categories: [DEVOPS] }
+  - { repo: zitadel/zitadel,         categories: [DEVOPS, BACKEND] }
+  - { repo: ory/kratos,              categories: [DEVOPS, BACKEND] }
+  - { repo: openobserve/openobserve, categories: [DEVOPS] }
+  - { repo: hyperdxio/hyperdx,       categories: [DEVOPS] }
+  - { repo: highlight/highlight,     categories: [DEVOPS] }
+
+  # ── AI / ML ────────────────────────────────────────────────────────────────
+  - { repo: pytorch/pytorch,         categories: [AI_ML] }
+  - { repo: tensorflow/tensorflow,   categories: [AI_ML] }
+  - { repo: huggingface/transformers, categories: [AI_ML] }
+  - { repo: scikit-learn/scikit-learn, categories: [AI_ML] }
+  - { repo: langchain-ai/langchain,  categories: [AI_ML] }
+  - { repo: run-llama/llama_index,   categories: [AI_ML] }
+  - { repo: ollama/ollama,           categories: [AI_ML, CLI] }
+  - { repo: ggml-org/llama.cpp,      categories: [AI_ML, CLI] }
+  - { repo: vllm-project/vllm,       categories: [AI_ML] }
+  - { repo: openai/whisper,          categories: [AI_ML] }
+  - { repo: lancedb/lancedb,         categories: [AI_ML, DATABASE] }
+
+  # ── Desktop ────────────────────────────────────────────────────────────────
+  - { repo: tauri-apps/tauri,        categories: [DESKTOP] }
+  - { repo: electron/electron,       categories: [DESKTOP] }
+  - { repo: wailsapp/wails,          categories: [DESKTOP] }
+  - { repo: zed-industries/zed,      categories: [DESKTOP] }
+  - { repo: neovide/neovide,         categories: [DESKTOP] }
+  - { repo: rerun-io/rerun,          categories: [DESKTOP, AI_ML] }
+
+  # ── Mobile ─────────────────────────────────────────────────────────────────
+  - { repo: facebook/react-native,   categories: [MOBILE] }
+  - { repo: flutter/flutter,         categories: [MOBILE, DESKTOP] }
+  - { repo: expo/expo,               categories: [MOBILE] }
+  - { repo: ionic-team/capacitor,    categories: [MOBILE] }
+
+  # ── CLI ────────────────────────────────────────────────────────────────────
+  - { repo: cli/cli,                 categories: [CLI] }
+  - { repo: sharkdp/bat,             categories: [CLI] }
+  - { repo: BurntSushi/ripgrep,      categories: [CLI] }
+  - { repo: junegunn/fzf,            categories: [CLI] }
+  - { repo: ajeetdsouza/zoxide,      categories: [CLI] }
+  - { repo: charmbracelet/bubbletea, categories: [CLI] }
+  - { repo: jqlang/jq,               categories: [CLI] }
+  - { repo: eza-community/eza,       categories: [CLI] }
+  - { repo: starship/starship,       categories: [CLI] }
+  - { repo: helix-editor/helix,      categories: [CLI, DESKTOP] }
+  - { repo: ClementTsang/bottom,     categories: [CLI] }
+  - { repo: GitoxideLabs/gitoxide,   categories: [CLI] }
+
+  # ── Linguagens ─────────────────────────────────────────────────────────────
+  - { repo: rust-lang/rust,          categories: [BACKEND, CLI] }
+  - { repo: golang/go,               categories: [BACKEND, CLI] }
+  - { repo: microsoft/TypeScript,    categories: [FRONTEND, BACKEND] }
+  - { repo: ziglang/zig,             categories: [BACKEND, CLI] }
+  - { repo: python/cpython,          categories: [BACKEND] }
+  - { repo: gleam-lang/gleam,        categories: [BACKEND] }
+
+  # ── Testes ─────────────────────────────────────────────────────────────────
+  - { repo: vitest-dev/vitest,       categories: [FRONTEND, CLI] }
+  - { repo: microsoft/playwright,    categories: [FRONTEND, CLI] }
+  - { repo: jestjs/jest,             categories: [FRONTEND, CLI] }
+
+  # ── Fullstack / CMS ────────────────────────────────────────────────────────
+  - { repo: payloadcms/payload,      categories: [FULLSTACK, BACKEND] }
+  - { repo: directus/directus,       categories: [FULLSTACK, BACKEND] }
+  - { repo: strapi/strapi,           categories: [FULLSTACK, BACKEND] }
+  - { repo: appwrite/appwrite,       categories: [FULLSTACK, BACKEND] }
+  - { repo: redwoodjs/graphql,       categories: [FULLSTACK, WEB] }
+  - { repo: t3-oss/create-t3-app,    categories: [FULLSTACK, CLI] }

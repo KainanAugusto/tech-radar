@@ -1,0 +1,84 @@
+# Um servidor, tres containers. Sem swarm, sem k8s.
+#
+# ATENCAO: `api` roda com replica unica de proposito. O agendamento usa
+# @nestjs/schedule, que vive dentro do processo — duas replicas fariam
+# duas coletas concorrentes. Se algum dia precisar escalar leitura,
+# separe o processo do cron antes de subir replica (ver ADR-0005).
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-techradar}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-techradar}
+      POSTGRES_DB: ${POSTGRES_DB:-techradar}
+      TZ: UTC
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      # 5432 costuma estar ocupado por outro projeto na mesma máquina.
+      # Dentro da rede docker os containers continuam falando postgres:5432 —
+      # só a porta exposta ao host muda.
+      - "5436:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-techradar} -d ${POSTGRES_DB:-techradar}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    restart: unless-stopped
+    deploy:
+      replicas: 1 # NAO aumentar — ver nota no topo do arquivo
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-techradar}:${POSTGRES_PASSWORD:-techradar}@postgres:5432/${POSTGRES_DB:-techradar}?schema=public
+      GITHUB_TOKEN: ${GITHUB_TOKEN}
+      API_PORT: 3001
+      COLLECT_CRON: ${COLLECT_CRON:-0 3 * * *}
+      DISCOVERY_CRON: ${DISCOVERY_CRON:-0 4 * * 0}
+      TZ: UTC # obrigatorio: snapshot e chaveado por data UTC
+    ports:
+      - "3001:3001"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:3001/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+      args:
+        # Next.js embute NEXT_PUBLIC_* no bundle em build time, entao
+        # precisa vir como build arg, nao so como env de runtime.
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:3001}
+    restart: unless-stopped
+    environment:
+      # SSR/RSC resolve o hostname do servico dentro da rede docker.
+      API_URL_INTERNAL: http://api:3001
+      # O browser nao conhece "api" — precisa da URL publica.
+      NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:3001}
+      TZ: UTC
+    ports:
+      - "3000:3000"
+    depends_on:
+      api:
+        condition: service_started
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:3000/').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+
+volumes:
+  postgres_data:
