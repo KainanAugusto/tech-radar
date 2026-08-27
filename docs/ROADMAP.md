@@ -70,15 +70,26 @@ histórico que não volta.
       referencia as imagens do GHCR em vez de buildar local. Passo a passo do
       setup único (secrets, chave SSH, `.env` do servidor) em
       [docs/DEPLOY.md](DEPLOY.md).
-- [ ] **Rodar o primeiro deploy de verdade.** O pipeline está pronto e validado
-      (`docker compose config`), mas falta: (1) inicializar o git local e dar
-      push pro repo no GitHub, (2) cadastrar os secrets/variável do Actions,
-      (3) criar o `.env` de produção na VPS. Só depois disso o `restart:
-      unless-stopped` passa a rodar num servidor real em vez desta máquina —
-      é o que faz o produto sobreviver a esta máquina desligar. **Prioridade
-      subiu** depois do achado da Fase 1.5 abaixo: sem backfill, isto deixou
-      de ser "menos dias de forks/contributors" e passou a ser o único
-      mecanismo que tira qualquer repo de `BUILDING`.
+- [x] **Pipeline validado ponta a ponta contra o GitHub real** (2026-08-27):
+      repo criado, push feito, `ci` roda limpo (3 iterações até acertar — 2
+      achados reais: `packages/shared` resolve por `dist/`, não path-mapping,
+      então `pnpm -r typecheck`/`pnpm -r test` — que chamam o script de cada
+      workspace direto, não o script raiz — precisam de um passo explícito
+      "Build shared package" antes; e um `postinstall` ingênuo pra resolver
+      isso quebrava o stage `deps` dos Dockerfiles, que só copia
+      `package.json` de propósito, sem `tsconfig.json`/`src` ainda). Build
+      multi-arch confirmado publicando de verdade em
+      `ghcr.io/kainanaugusto/tech-radar/{api,web}` (privado). `deploy` falhou
+      exatamente onde esperado — `DEPLOY_SSH_*` ainda não cadastrados — nenhum
+      outro passo do pipeline depende disso.
+- [ ] **Cadastrar os secrets do Actions e o `.env` da VPS** (passo a passo em
+      [docs/DEPLOY.md](DEPLOY.md) — só falta isso pro deploy automático
+      começar a valer de verdade). Depois disso o `restart: unless-stopped`
+      passa a rodar num servidor real em vez desta máquina — é o que faz o
+      produto sobreviver a esta máquina desligar. **Prioridade subiu** depois
+      do achado da Fase 1.5 abaixo: sem backfill, isto deixou de ser "menos
+      dias de forks/contributors" e passou a ser o único mecanismo que tira
+      qualquer repo de `BUILDING`.
 
 **Critério de saída:** 3 dias consecutivos de snapshot, sem duplicata e sem gap.
 Código pronto, testado (147 testes, build limpo) **e validado com execução
