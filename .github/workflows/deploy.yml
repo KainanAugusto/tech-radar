@@ -3,6 +3,11 @@ name: Deploy
 on:
   push:
     branches: [main]
+    # Doc pura não muda nada que rode em produção — sem isto, todo ajuste de
+    # texto em docs/ dispara build multi-arch + tentativa de deploy à toa.
+    paths-ignore:
+      - "docs/**"
+      - "**/*.md"
 
 concurrency:
   group: deploy-main
