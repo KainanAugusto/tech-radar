@@ -61,6 +61,15 @@ jobs:
       - name: Generate Prisma Client
         run: pnpm --filter @tech-radar/api run db:generate
 
+      # apps/api e apps/web resolvem @tech-radar/shared por packages/shared/dist
+      # (package.json "types"), não path-mapping pro src — sem isto, type-check
+      # e test falham com "Cannot find module '@tech-radar/shared'" (verificado
+      # duas vezes: `pnpm -r typecheck`/`pnpm -r test` abaixo chamam o script de
+      # CADA workspace direto, não o script raiz — que builda shared primeiro
+      # só quando invocado como `pnpm typecheck`/`pnpm test`, sem `-r`).
+      - name: Build shared package
+        run: pnpm --filter @tech-radar/shared build
+
       - name: Lint
         run: pnpm -r lint
 
