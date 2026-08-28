@@ -319,21 +319,25 @@ Breakpoints: **375** (mobile), **768** (tablet), **1440** (desktop).
 O problema real é a tabela densa. `#`, nome, linguagem, stars, delta, score,
 sparkline não cabem em 375px.
 
+**Decidido: opção (a), colapso em linha de duas alturas.** Implementado em
+`RepoRow` (`apps/web/src/components/data/repo-row.tsx`) — abaixo de 768px,
+language/stars/delta colapsam numa segunda linha muda; acima, cada um vira
+coluna própria via CSS Grid (`grid-cols-[...] grid-rows-2` → `md:grid-rows-1`).
+Aplicado em toda tabela do produto (home, Trending, Explore) porque
+`RepoRow` é o único componente de linha — não existe uma segunda
+implementação para divergir.
+
 ```
-TODO — escolher uma abordagem e aplicar em TODAS as tabelas:
-
-(a) Colapso em linha de duas alturas  ← recomendado
-    ┌──────────────────────────────┐
-    │ 01  hono                  87 │
-    │     TypeScript · 31.7k · +912│
-    └──────────────────────────────┘
-
-(b) Scroll horizontal com primeira coluna fixa
-    Preserva a tabela, mas esconde dado atrás de gesto.
+┌──────────────────────────────┐
+│ 01  hono                  87 │
+│     TypeScript · 31.7k · +912│
+└──────────────────────────────┘
 ```
 
-Não use scroll horizontal na página inteira. Se algo precisa transbordar, o
-container transborda, nunca o `body`.
+A opção (b) (scroll horizontal com primeira coluna fixa) foi descartada: esconde
+dado atrás de gesto, e o produto já rejeita scroll horizontal como padrão de
+interação (abaixo). Não use scroll horizontal na página inteira. Se algo
+precisa transbordar, o container transborda, nunca o `body`.
 
 ## 9. Inventário de componentes
 
@@ -353,6 +357,8 @@ que se anima — em branco significa sem animação própria além do hover padr
 | `HistoryBadge` | BUILDING · PARTIAL · FULL | — |
 | `RadarScene` (novo) | com blips · `BUILDING` total ("calibrating") · reduced-motion · < 768px · fora da viewport | Sweep + ping contínuos (GSAP); é a própria animação |
 | `StatCounter` (novo) | valor · `null` | Count-up (React Bits) |
+| `MethodologyToc` (novo) | seção ativa conforme rolagem | Scroll-spy funcional via `IntersectionObserver` — nunca fade-in, só destaque de navegação (§6) |
+| `.scroll-progress` (novo, CSS puro) | `/methodology` apenas | Barra de progresso de leitura via `animation-timeline: scroll()` nativo — sem JS, degrada pra traço estático sem suporte |
 
 ## 10. Páginas
 
