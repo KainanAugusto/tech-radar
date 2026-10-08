@@ -1,3 +1,6 @@
+import { Suspense } from 'react';
+import { isPortfolioDemo } from '@/lib/demo-mode';
+import SnapshotPage from './snapshot-client';
 import { EmptyState } from '@/components/data/empty-state';
 import { RepoTable } from '@/components/data/repo-table';
 import { WindowToggle } from '@/components/data/window-toggle';
@@ -12,6 +15,12 @@ interface TrendingPageProps {
 }
 
 export default async function TrendingPage({ searchParams }: TrendingPageProps) {
+  if (isPortfolioDemo)
+    return (
+      <Suspense fallback={<p className="p-8">Loading captured data…</p>}>
+        <SnapshotPage />
+      </Suspense>
+    );
   const params = await searchParams;
   const window = params.window === '7' ? 7 : 30;
   const repos = await getTrending(window, 20);

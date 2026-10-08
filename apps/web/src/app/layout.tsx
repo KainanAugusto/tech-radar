@@ -1,4 +1,6 @@
 import type { Metadata } from 'next';
+import { connection } from 'next/server';
+import { isPortfolioDemo } from '@/lib/demo-mode';
 import { IBM_Plex_Mono, Instrument_Serif, Public_Sans } from 'next/font/google';
 import { cn } from '@/lib/utils';
 import { TooltipProvider } from '@/components/ui/tooltip';
@@ -44,9 +46,10 @@ export const metadata: Metadata = {
 // automática) e falha com ECONNREFUSED — o build da imagem Docker não tem
 // a API rodando ainda. Cache continua vindo do `revalidate` do fetch
 // (docs/API.md), não de geração estática.
-export const dynamic = 'force-dynamic';
+// O modo normal aguarda o request; o export lê apenas o snapshot local.
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  if (!isPortfolioDemo) await connection();
   return (
     <html
       lang="en"
@@ -58,6 +61,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         <TooltipProvider>
           <div className="flex min-h-screen flex-col">
+            {isPortfolioDemo && (
+              <aside className="border-b border-border px-4 py-2 text-center font-data text-xs text-signal-amber">
+                Historical read-only demo · no live collection or external API calls.
+              </aside>
+            )}
             <InstrumentBar />
             <SiteHeader />
             <main className="flex-1">{children}</main>

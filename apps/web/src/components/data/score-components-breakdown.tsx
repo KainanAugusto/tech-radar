@@ -14,7 +14,9 @@ interface ScoreComponentsBreakdownProps {
 /** Torna o score auditável na UI em vez de caixa preta (REGRAS-DE-NEGOCIO.md § 4). */
 export function ScoreComponentsBreakdown({ components }: ScoreComponentsBreakdownProps) {
   if (components.length === 0) {
-    return <p className="text-sm text-muted-foreground">No breakdown yet — the score needs 7 days of history first.</p>;
+    return (
+      <p className="text-sm text-muted-foreground">No component breakdown is available in the collected evidence.</p>
+    );
   }
 
   return (

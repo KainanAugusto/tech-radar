@@ -84,4 +84,27 @@ describe('toRepositoryDetail', () => {
     const row = { ...detailRow(), metrics: null };
     expect(toRepositoryDetail(row).scoreComponents).toEqual([]);
   });
+
+  it('normaliza o envelope realmente persistido sem alterar percentis ou pesos', () => {
+    const row = detailRow();
+    const components = [
+      { key: 'stars', percentile: 62.5, weight: 1, available: true },
+      { key: 'forks', percentile: null, weight: 0, available: false },
+    ];
+    row.metrics!.scoreComponents = { window: 7, actualDays: 8, components };
+    expect(toRepositoryDetail(row).scoreComponents).toEqual(components);
+    expect(row.metrics!.scoreComponents).toEqual({ window: 7, actualDays: 8, components });
+  });
+
+  it('não fabrica componentes para JSON inválido ou valores fora da escala', () => {
+    const row = detailRow();
+    for (const value of [
+      { components: {} },
+      [{ key: 'stars', percentile: 101, weight: 1, available: true }],
+      [{ key: 'stars', percentile: null, weight: 1, available: true }],
+    ]) {
+      row.metrics!.scoreComponents = value;
+      expect(toRepositoryDetail(row).scoreComponents).toEqual([]);
+    }
+  });
 });

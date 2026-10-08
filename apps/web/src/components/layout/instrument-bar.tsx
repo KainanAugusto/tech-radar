@@ -1,4 +1,5 @@
 import { getStats } from '@/lib/api';
+import { isPortfolioDemo } from '@/lib/demo-mode';
 import { formatRelativeTime } from '@/lib/format';
 
 /**
@@ -14,19 +15,19 @@ export async function InstrumentBar() {
     stats.lastCollectStatus === 'FAILED'
       ? 'last sweep failed'
       : stats.lastCollectAt
-        ? `last sweep ${formatRelativeTime(stats.lastCollectAt, now)}`
+        ? `last sweep ${isPortfolioDemo ? stats.lastCollectAt.slice(0, 10) : formatRelativeTime(stats.lastCollectAt, now)}`
         : 'no sweep yet';
 
   return (
     <div className="border-b border-border bg-surface/60">
-      <div className="mx-auto flex max-w-6xl items-center gap-2 px-4 py-1.5 font-data text-xs text-muted-foreground">
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-2 px-4 py-1.5 font-data text-xs text-muted-foreground">
         <span>{stats.reposTracked} tracked</span>
         <span aria-hidden="true">·</span>
-        <span>{stats.trackingSinceDays}d history</span>
-        <span aria-hidden="true">·</span>
-        <span className={stats.lastCollectStatus === 'FAILED' ? 'text-signal-danger' : undefined}>
-          {sweepLabel}
+        <span>
+          {stats.collectionDays} collection days · {stats.historySpanDays}d span
         </span>
+        <span aria-hidden="true">·</span>
+        <span className={stats.lastCollectStatus === 'FAILED' ? 'text-signal-danger' : undefined}>{sweepLabel}</span>
       </div>
     </div>
   );

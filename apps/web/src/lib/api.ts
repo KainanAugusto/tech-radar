@@ -1,3 +1,5 @@
+import { isPortfolioDemo } from './demo-mode';
+import { readDemoSnapshot } from './demo-snapshot';
 import type {
   LanguageStat,
   Paginated,
@@ -62,19 +64,29 @@ async function apiFetchNullable404<T>(path: string, params?: Record<string, unkn
   }
 }
 
-export function getStats(): Promise<Stats> {
+export async function getStats(): Promise<Stats> {
+  if (isPortfolioDemo) return (await readDemoSnapshot()).stats;
   return apiFetch<Stats>('/api/stats');
 }
 
-export function getTrending(window: 7 | 30 = 30, limit = 20): Promise<RepositorySummary[]> {
+export async function getTrending(window: 7 | 30 = 30, limit = 20): Promise<RepositorySummary[]> {
+  if (isPortfolioDemo) {
+    return ((await readDemoSnapshot()).trending[window] ?? []).slice(0, limit);
+  }
   return apiFetch<RepositorySummary[]>('/api/trending', { window, limit });
 }
 
-export function getHiddenGems(limit = 10): Promise<RepositorySummary[]> {
+export async function getHiddenGems(limit = 10): Promise<RepositorySummary[]> {
+  if (isPortfolioDemo) {
+    return (await readDemoSnapshot()).gems.slice(0, limit);
+  }
   return apiFetch<RepositorySummary[]>('/api/hidden-gems', { limit });
 }
 
-export function getLanguages(): Promise<LanguageStat[]> {
+export async function getLanguages(): Promise<LanguageStat[]> {
+  if (isPortfolioDemo) {
+    return (await readDemoSnapshot()).languages;
+  }
   return apiFetch<LanguageStat[]>('/api/languages');
 }
 
@@ -89,18 +101,37 @@ export interface ListRepositoriesParams {
   perPage?: number;
 }
 
-export function listRepositories(params: ListRepositoriesParams = {}): Promise<Paginated<RepositorySummary>> {
+export async function listRepositories(params: ListRepositoriesParams = {}): Promise<Paginated<RepositorySummary>> {
+  if (isPortfolioDemo) {
+    const snapshot = await readDemoSnapshot();
+    const page = params.page ?? 1,
+      perPage = params.perPage ?? 25;
+    return {
+      items: snapshot.repositories.slice((page - 1) * perPage, page * perPage),
+      page,
+      perPage,
+      total: snapshot.repositories.length,
+      totalPages: Math.max(1, Math.ceil(snapshot.repositories.length / perPage)),
+    };
+  }
   return apiFetch<Paginated<RepositorySummary>>('/api/repositories', params);
 }
 
-export function getRepository(owner: string, name: string): Promise<RepositoryDetail | null> {
+export async function getRepository(owner: string, name: string): Promise<RepositoryDetail | null> {
+  if (isPortfolioDemo) {
+    return (await readDemoSnapshot()).details[`${owner}/${name}`] ?? null;
+  }
   return apiFetchNullable404<RepositoryDetail>(`/api/repositories/${owner}/${name}`);
 }
 
-export function getRepositoryHistory(
+export async function getRepositoryHistory(
   owner: string,
   name: string,
   window: 30 | 90 | 365 = 30,
 ): Promise<RepositoryHistory | null> {
+  if (isPortfolioDemo) {
+    const history = (await readDemoSnapshot()).history[`${owner}/${name}`];
+    return history ? { ...history, window } : null;
+  }
   return apiFetchNullable404<RepositoryHistory>(`/api/repositories/${owner}/${name}/history`, { window });
 }

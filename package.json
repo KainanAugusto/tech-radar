@@ -17,7 +17,9 @@
     "db:studio": "pnpm --filter @tech-radar/api db:studio",
     "seed": "pnpm --filter @tech-radar/api seed",
     "collect": "pnpm --filter @tech-radar/api collect",
-    "discover": "pnpm --filter @tech-radar/api discover"
+    "discover": "pnpm --filter @tech-radar/api discover",
+    "demo:export": "node scripts/export-demo.mjs",
+    "demo:capture": "node scripts/capture-demo.cjs"
   },
   "devDependencies": {
     "typescript": "^5.7.2"

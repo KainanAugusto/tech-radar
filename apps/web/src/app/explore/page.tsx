@@ -1,3 +1,6 @@
+import { Suspense } from 'react';
+import { isPortfolioDemo } from '@/lib/demo-mode';
+import SnapshotPage from './snapshot-client';
 import Link from 'next/link';
 import { EmptyState } from '@/components/data/empty-state';
 import { ExploreFilters } from '@/components/data/explore-filters';
@@ -22,6 +25,12 @@ interface ExplorePageProps {
 const PER_PAGE = 25;
 
 export default async function ExplorePage({ searchParams }: ExplorePageProps) {
+  if (isPortfolioDemo)
+    return (
+      <Suspense fallback={<p className="p-8">Loading captured data…</p>}>
+        <SnapshotPage />
+      </Suspense>
+    );
   const params = await searchParams;
   const page = Math.max(1, Number(params.page) || 1);
 
@@ -61,6 +70,7 @@ export default async function ExplorePage({ searchParams }: ExplorePageProps) {
           language={params.language ?? ''}
           category={params.category ?? ''}
           minStars={params.minStars ?? ''}
+          sort={params.sort ?? 'growth'}
         />
       </div>
 

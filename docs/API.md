@@ -27,6 +27,9 @@ Cabeçalho do dashboard. → `Stats`
   "lastCollectAt": "2026-08-17T03:00:41.000Z",
   "lastCollectStatus": "SUCCESS",
   "trackingSinceDays": 18,
+  "collectionDays": 12,
+  "historySpanDays": 18,
+  "latestSnapshotAt": "2026-08-28T00:00:00.000Z",
   "languagesTracked": 11
 }
 ```
@@ -170,3 +173,9 @@ Formato padrão do NestJS:
 ```json
 { "statusCode": 400, "message": "window must be one of: 7, 30", "error": "Bad Request" }
 ```
+
+## Precisão de cobertura e breakdown
+
+`trackingSinceDays` mantém a idade do cadastro por compatibilidade. Ele não mede coleta contínua. A UI usa `collectionDays` (datas UTC distintas de snapshots), `historySpanDays` (intervalo inclusivo observado; 0 sem dados) e `latestSnapshotAt` (null sem dados).
+
+O DTO de detalhe sempre retorna `scoreComponents` como array, normalizando o envelope `{window, actualDays, components}` persistido pelo motor. O percentil de um componente indisponível é `null`. Percentis/pesos válidos são preservados; JSON inválido não fabrica evidência nem recalcula o score.

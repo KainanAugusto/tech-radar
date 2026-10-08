@@ -94,7 +94,36 @@ export function toRepositoryDetail(repo: RepoRowForDetail): RepositoryDetail {
     momentumScore: m?.momentumScore ?? null,
     hiddenGemScore: m?.hiddenGemScore ?? null,
 
-    scoreComponents: (m?.scoreComponents as ScoreComponent[] | null) ?? [],
+    scoreComponents: normalizeScoreComponents(m?.scoreComponents),
     computedAt: m?.computedAt ? m.computedAt.toISOString() : null,
   };
+}
+
+/** O motor persiste um envelope; aceita também arrays de registros antigos. */
+export function normalizeScoreComponents(value: unknown): ScoreComponent[] {
+  const candidate = Array.isArray(value)
+    ? value
+    : value && typeof value === 'object' && 'components' in value
+      ? value.components
+      : null;
+  if (!Array.isArray(candidate)) return [];
+  const keys = new Set(['stars', 'forks', 'activity', 'contributors']);
+  const seen = new Set<string>();
+  const result: ScoreComponent[] = [];
+  for (const component of candidate) {
+    if (!component || typeof component !== 'object') continue;
+    const { key, percentile, weight, available } = component as Record<string, unknown>;
+    if (typeof key !== 'string' || !keys.has(key) || seen.has(key)) continue;
+    if (typeof weight !== 'number' || !Number.isFinite(weight) || weight < 0 || weight > 1) continue;
+    if (typeof available !== 'boolean') continue;
+    if (
+      percentile !== null &&
+      (typeof percentile !== 'number' || !Number.isFinite(percentile) || percentile < 0 || percentile > 100)
+    )
+      continue;
+    if (available && percentile === null) continue;
+    seen.add(key);
+    result.push({ key: key as ScoreComponent['key'], percentile, weight, available });
+  }
+  return result;
 }

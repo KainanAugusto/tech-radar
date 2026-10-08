@@ -21,3 +21,6 @@ pnpm-debug.log*
 
 # volume local do postgres, se voce montar bind mount
 .data/
+
+.portfolio/
+apps/web/public/demo-*.json

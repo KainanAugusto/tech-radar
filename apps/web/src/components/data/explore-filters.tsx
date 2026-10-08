@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { CATEGORIES, CATEGORY_LABELS } from '@tech-radar/shared';
 import { Input } from '@/components/ui/input';
@@ -12,6 +12,7 @@ interface ExploreFiltersProps {
   language: string;
   category: string;
   minStars: string;
+  sort?: string;
 }
 
 const ANY = '__any__';
@@ -24,7 +25,14 @@ const DEBOUNCE_MS = 400;
  * filtrar, é uma query de texto livre contra a API paginada — `Command` é
  * pensado pra paleta de comando/combobox sobre uma lista já em memória.
  */
-export function ExploreFilters({ languages, search, language, category, minStars }: ExploreFiltersProps) {
+export function ExploreFilters({
+  languages,
+  search,
+  language,
+  category,
+  minStars,
+  sort = 'growth',
+}: ExploreFiltersProps) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -48,40 +56,40 @@ export function ExploreFilters({ languages, search, language, category, minStars
     setMinStarsInput(minStars);
   }
 
-  function updateParams(next: Record<string, string | undefined>) {
-    const params = new URLSearchParams(searchParams.toString());
-    for (const [key, value] of Object.entries(next)) {
-      if (value) params.set(key, value);
-      else params.delete(key);
-    }
-    params.delete('page');
-    router.push(`${pathname}?${params.toString()}`);
-  }
+  const currentQuery = searchParams.toString();
+  const updateParams = useCallback(
+    (next: Record<string, string | undefined>) => {
+      const params = new URLSearchParams(currentQuery);
+      for (const [key, value] of Object.entries(next)) {
+        if (value) params.set(key, value);
+        else params.delete(key);
+      }
+      params.delete('page');
+      router.push(`${pathname}?${params.toString()}`);
+    },
+    [currentQuery, pathname, router],
+  );
 
   useEffect(() => {
-    if (searchInput === search) return;
-    const timeout = setTimeout(() => updateParams({ search: searchInput || undefined }), DEBOUNCE_MS);
+    if (searchInput === search && minStarsInput === minStars) return;
+    const timeout = setTimeout(
+      () => updateParams({ search: searchInput || undefined, minStars: minStarsInput || undefined }),
+      DEBOUNCE_MS,
+    );
     return () => clearTimeout(timeout);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [searchInput]);
-
-  useEffect(() => {
-    if (minStarsInput === minStars) return;
-    const timeout = setTimeout(() => updateParams({ minStars: minStarsInput || undefined }), DEBOUNCE_MS);
-    return () => clearTimeout(timeout);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [minStarsInput]);
+  }, [searchInput, minStarsInput, search, minStars, updateParams]);
 
   return (
     <div className="flex flex-wrap items-center gap-2">
       <Input
         value={searchInput}
         onChange={(e) => setSearchInput(e.target.value)}
+        aria-label="Search repositories"
         placeholder="Search repositories…"
         className="w-full sm:w-56"
       />
       <Select value={language || ANY} onValueChange={(v) => updateParams({ language: v === ANY ? undefined : v })}>
-        <SelectTrigger size="sm">
+        <SelectTrigger size="sm" aria-label="Language">
           <SelectValue placeholder="Language" />
         </SelectTrigger>
         <SelectContent>
@@ -94,7 +102,7 @@ export function ExploreFilters({ languages, search, language, category, minStars
         </SelectContent>
       </Select>
       <Select value={category || ANY} onValueChange={(v) => updateParams({ category: v === ANY ? undefined : v })}>
-        <SelectTrigger size="sm">
+        <SelectTrigger size="sm" aria-label="Category">
           <SelectValue placeholder="Category" />
         </SelectTrigger>
         <SelectContent>
@@ -106,11 +114,26 @@ export function ExploreFilters({ languages, search, language, category, minStars
           ))}
         </SelectContent>
       </Select>
+      <label className="flex items-center gap-2 text-xs text-muted-foreground">
+        Sort
+        <select
+          className="h-8 border border-border bg-background px-2 text-foreground"
+          value={sort}
+          onChange={(event) => updateParams({ sort: event.target.value })}
+        >
+          <option value="growth">Growth score</option>
+          <option value="stars">Stars</option>
+          <option value="starsDelta">30d star change</option>
+          <option value="momentum">Momentum</option>
+          <option value="name">Name</option>
+        </select>
+      </label>
       <Input
         type="number"
         min={0}
         value={minStarsInput}
         onChange={(e) => setMinStarsInput(e.target.value)}
+        aria-label="Minimum stars"
         placeholder="Min stars"
         className="w-28"
       />

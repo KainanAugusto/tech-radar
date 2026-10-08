@@ -21,23 +21,28 @@ export class AnalyticsService {
   constructor(@Inject(PrismaService) private readonly prisma: PrismaService) {}
 
   async getStats(): Promise<Stats> {
-    const [reposTracked, snapshotsTotal, lastRun, earliestRepo, languages] = await Promise.all([
-      this.prisma.repository.count({ where: { active: true } }),
-      this.prisma.snapshot.count(),
-      this.prisma.collectorRun.findFirst({ where: { kind: 'DAILY_SNAPSHOT' }, orderBy: { startedAt: 'desc' } }),
-      this.prisma.repository.findFirst({
-        where: { active: true },
-        orderBy: { firstSeenAt: 'asc' },
-        select: { firstSeenAt: true },
-      }),
-      this.prisma.repository.findMany({
-        where: { active: true, language: { not: null } },
-        select: { language: true },
-        distinct: ['language'],
-      }),
-    ]);
+    const [reposTracked, snapshotsTotal, lastRun, earliestRepo, languages, snapshotRange, collectionDates] =
+      await Promise.all([
+        this.prisma.repository.count({ where: { active: true } }),
+        this.prisma.snapshot.count(),
+        this.prisma.collectorRun.findFirst({ where: { kind: 'DAILY_SNAPSHOT' }, orderBy: { startedAt: 'desc' } }),
+        this.prisma.repository.findFirst({
+          where: { active: true },
+          orderBy: { firstSeenAt: 'asc' },
+          select: { firstSeenAt: true },
+        }),
+        this.prisma.repository.findMany({
+          where: { active: true, language: { not: null } },
+          select: { language: true },
+          distinct: ['language'],
+        }),
+        this.prisma.snapshot.aggregate({ _min: { date: true }, _max: { date: true } }),
+        this.prisma.snapshot.groupBy({ by: ['date'] }),
+      ]);
 
-    const trackingSinceDays = earliestRepo ? Math.floor((Date.now() - earliestRepo.firstSeenAt.getTime()) / MS_PER_DAY) : 0;
+    const trackingSinceDays = earliestRepo
+      ? Math.floor((Date.now() - earliestRepo.firstSeenAt.getTime()) / MS_PER_DAY)
+      : 0;
 
     return {
       reposTracked,
@@ -45,6 +50,12 @@ export class AnalyticsService {
       lastCollectAt: lastRun?.finishedAt ? lastRun.finishedAt.toISOString() : null,
       lastCollectStatus: (lastRun?.status as Stats['lastCollectStatus']) ?? null,
       trackingSinceDays,
+      collectionDays: collectionDates.length,
+      historySpanDays:
+        snapshotRange._min.date && snapshotRange._max.date
+          ? Math.floor((snapshotRange._max.date.getTime() - snapshotRange._min.date.getTime()) / MS_PER_DAY) + 1
+          : 0,
+      latestSnapshotAt: snapshotRange._max.date?.toISOString() ?? null,
       languagesTracked: languages.length,
     };
   }

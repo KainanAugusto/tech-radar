@@ -112,3 +112,7 @@ Ver [docs/ROADMAP.md](docs/ROADMAP.md) para o estado fase a fase.
 | [docs/ROADMAP.md](docs/ROADMAP.md) | Fases e escopo negativo |
 | [docs/DEPLOY.md](docs/DEPLOY.md) | CI/CD — pipeline, secrets, setup da VPS |
 | [docs/adr/](docs/adr/) | Decisões deliberadas, com o porquê |
+
+## Demonstração para portfólio
+
+O frontend pode ser exportado com evidência histórica real em modo somente leitura, sem jobs por visitante. Veja [comandos, segurança e limitações](docs/PORTFOLIO_DEMO.md). O modo é separado dos fluxos do produto normal e não representa certificação do MVP inteiro.

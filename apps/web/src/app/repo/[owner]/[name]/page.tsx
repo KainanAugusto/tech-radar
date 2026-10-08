@@ -1,3 +1,5 @@
+import { isPortfolioDemo } from '@/lib/demo-mode';
+import { readDemoSnapshot } from '@/lib/demo-snapshot';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { CATEGORY_LABELS } from '@tech-radar/shared';
@@ -31,7 +33,7 @@ export async function generateMetadata({ params }: Pick<RepoDetailPageProps, 'pa
 
 export default async function RepoDetailPage({ params, searchParams }: RepoDetailPageProps) {
   const { owner, name } = await params;
-  const { window: windowParam } = await searchParams;
+  const { window: windowParam } = isPortfolioDemo ? { window: '365' } : await searchParams;
   const historyWindow = HISTORY_WINDOWS.includes(Number(windowParam) as (typeof HISTORY_WINDOWS)[number])
     ? (Number(windowParam) as (typeof HISTORY_WINDOWS)[number])
     : 30;
@@ -51,7 +53,10 @@ export default async function RepoDetailPage({ params, searchParams }: RepoDetai
           {repo.categories.length > 0 && (
             <div className="mt-2 flex flex-wrap gap-1.5">
               {repo.categories.map((c) => (
-                <span key={c} className="border border-border px-1.5 py-0.5 font-data text-[10px] text-muted-foreground">
+                <span
+                  key={c}
+                  className="border border-border px-1.5 py-0.5 font-data text-[10px] text-muted-foreground"
+                >
                   {CATEGORY_LABELS[c]}
                 </span>
               ))}
@@ -89,7 +94,10 @@ export default async function RepoDetailPage({ params, searchParams }: RepoDetai
           node={<GrowthDelta deltaAbsolute={repo.starsDelta30} deltaPercent={repo.starsPct30} windowLabel="30d" />}
         />
         <Stat label="Forks" value={repo.forks !== null ? formatNumber(repo.forks) : '—'} />
-        <Stat label={OPEN_ISSUES_LABEL} value={repo.openIssuesAndPrs !== null ? formatNumber(repo.openIssuesAndPrs) : '—'} />
+        <Stat
+          label={OPEN_ISSUES_LABEL}
+          value={repo.openIssuesAndPrs !== null ? formatNumber(repo.openIssuesAndPrs) : '—'}
+        />
         <Stat
           label="Contributors"
           value={repo.contributors !== null ? approximateContributorsLabel(repo.contributors) : '—'}
@@ -103,24 +111,34 @@ export default async function RepoDetailPage({ params, searchParams }: RepoDetai
       <div className="mt-10">
         <div className="flex items-center justify-between">
           <h2 className="font-display text-xl">History</h2>
-          <nav className="flex items-center gap-1 font-data text-xs">
-            {HISTORY_WINDOWS.map((w) => (
-              <Link
-                key={w}
-                href={`/repo/${owner}/${name}?window=${w}`}
-                className={
-                  w === historyWindow
-                    ? 'border-b border-signal-amber px-1.5 py-1 text-foreground'
-                    : 'border-b border-transparent px-1.5 py-1 text-muted-foreground hover:text-foreground'
-                }
-              >
-                {w}d
-              </Link>
-            ))}
+          <nav aria-label="History range" className="flex items-center gap-1 font-data text-xs">
+            {isPortfolioDemo ? (
+              <span>All captured history</span>
+            ) : (
+              <>
+                {HISTORY_WINDOWS.map((w) => (
+                  <Link
+                    key={w}
+                    href={`/repo/${owner}/${name}?window=${w}`}
+                    className={
+                      w === historyWindow
+                        ? 'border-b border-signal-amber px-1.5 py-1 text-foreground'
+                        : 'border-b border-transparent px-1.5 py-1 text-muted-foreground hover:text-foreground'
+                    }
+                  >
+                    {w}d
+                  </Link>
+                ))}
+              </>
+            )}
           </nav>
         </div>
         <div className="mt-4">
-          {history ? <HistoryChart history={history} /> : <p className="text-sm text-muted-foreground">No history available.</p>}
+          {history ? (
+            <HistoryChart history={history} />
+          ) : (
+            <p className="text-sm text-muted-foreground">No history available.</p>
+          )}
         </div>
       </div>
 
@@ -162,4 +180,9 @@ function Stat({ label, value, node, tooltip }: StatProps) {
       )}
     </div>
   );
+}
+
+export async function generateStaticParams() {
+  if (!isPortfolioDemo) return [];
+  return (await readDemoSnapshot()).repositories.map(({ owner, name }) => ({ owner, name }));
 }

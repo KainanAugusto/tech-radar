@@ -75,12 +75,12 @@ export const RADAR_CALIBRATING_LEGEND =
 
 export const EMPTY_STATE_COPY = {
   'trending-empty': {
-    title: 'Trending is empty right now',
-    body: 'Every tracked repo is still building history — Trending only shows repos past the 7-day BUILDING gate. Check back once daily snapshots accumulate.',
+    title: 'No eligible trends in the available history',
+    body: 'Trending excludes archived repositories and requires at least 7 days of tracked history. Missing history does not mean zero growth.',
   },
   'gems-empty': {
-    title: 'No hidden gems yet',
-    body: 'This section depends entirely on the weekly discovery job finding repos with 200–8,000 stars, active in the last 30 days, and at least 14 days of tracked history. Check back after the next discovery run.',
+    title: 'No hidden gems in the available history',
+    body: 'Eligibility requires 200–8,000 stars, activity within 30 days of the observation, at least 14 days of tracked history, and a computed growth score. No repository in the available dataset meets all these rules.',
   },
   'search-no-results': {
     title: 'No repositories match these filters',

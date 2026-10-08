@@ -99,7 +99,7 @@ export interface RepositorySummary {
 export interface ScoreComponent {
   key: 'stars' | 'forks' | 'activity' | 'contributors';
   /** Percentil bruto 0..100 do componente. */
-  percentile: number;
+  percentile: number | null;
   /** Peso efetivo apos renormalizar sobre os disponiveis. Soma = 1. */
   weight: number;
   available: boolean;
@@ -174,6 +174,11 @@ export interface Stats {
   lastCollectStatus: 'SUCCESS' | 'PARTIAL' | 'FAILED' | 'RUNNING' | null;
   /** Dias desde a primeira coleta. O selo "tracking since". */
   trackingSinceDays: number;
+  /** Dias UTC distintos com snapshots, sem presumir coleta contínua. */
+  collectionDays: number;
+  /** Intervalo inclusivo entre o primeiro e o último snapshot. */
+  historySpanDays: number;
+  latestSnapshotAt: string | null;
   languagesTracked: number;
 }
 
@@ -185,12 +190,6 @@ export interface Paginated<T> {
   totalPages: number;
 }
 
-export const SORT_OPTIONS = [
-  'growth',
-  'momentum',
-  'stars',
-  'starsDelta',
-  'name',
-] as const;
+export const SORT_OPTIONS = ['growth', 'momentum', 'stars', 'starsDelta', 'name'] as const;
 
 export type SortOption = (typeof SORT_OPTIONS)[number];

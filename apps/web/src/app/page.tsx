@@ -27,16 +27,18 @@ export default async function HomePage() {
         <div>
           <BlurText text="Signal, not noise." className="font-display text-4xl text-foreground sm:text-5xl" />
           <p className="mt-3 max-w-xl text-sm text-muted-foreground">
-            Tech Radar tracks {stats.reposTracked} open-source repositories and ranks how fast each one is
-            actually growing — relative to the tracked set, not in absolute stars.
+            Tech Radar tracks {stats.reposTracked} open-source repositories and ranks how fast each one is actually
+            growing — relative to the tracked set, not in absolute stars.
           </p>
           <p className="mt-4 font-data text-xs text-muted-foreground">
-            Tracking since {stats.trackingSinceDays} day{stats.trackingSinceDays === 1 ? '' : 's'}
+            Latest snapshot:{' '}
+            {stats.latestSnapshotAt ? new Date(stats.latestSnapshotAt).toISOString().slice(0, 10) : 'not collected yet'}{' '}
+            · {stats.historySpanDays}d captured span
           </p>
           <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4 md:grid-cols-2">
             <StatCounter value={stats.reposTracked} label="Repos tracked" />
             <StatCounter value={stats.languagesTracked} label="Languages" />
-            <StatCounter value={stats.trackingSinceDays} label="Days of history" />
+            <StatCounter value={stats.collectionDays} label="Collection days" />
             <StatCounter value={stats.snapshotsTotal} label="Snapshots collected" />
           </div>
         </div>
@@ -51,7 +53,11 @@ export default async function HomePage() {
           </Link>
         </div>
         <div className="mt-4">
-          {trendingTop5.length === 0 ? <EmptyState variant="trending-empty" /> : <RepoTable repos={trendingTop5} window={30} />}
+          {trendingTop5.length === 0 ? (
+            <EmptyState variant="trending-empty" />
+          ) : (
+            <RepoTable repos={trendingTop5} window={30} />
+          )}
         </div>
       </section>
 
