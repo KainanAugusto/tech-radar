@@ -37,7 +37,11 @@ function RadarContent({ blips, paused }: { blips: RadarBlip[]; paused: boolean }
       repeat: -1,
       ease: 'none',
       onUpdate: () => {
-        if (sweepRef.current) sweepRef.current.rotation.z = -proxy.angle;
+        // Os blips usam a convenção trigonométrica normal: 0 à direita e
+        // ângulos positivos no sentido anti-horário. O Three.js usa a mesma
+        // convenção para `rotation.z`; inverter aqui fazia a linha parecer
+        // cruzar o espelho do blip que recebia o ping.
+        if (sweepRef.current) sweepRef.current.rotation.z = proxy.angle;
         invalidate();
       },
     });
@@ -56,7 +60,7 @@ function RadarContent({ blips, paused }: { blips: RadarBlip[]; paused: boolean }
 
   useFrame(() => {
     if (!sweepRef.current) return;
-    const sweepAngle = ((-sweepRef.current.rotation.z % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+    const sweepAngle = ((sweepRef.current.rotation.z % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
 
     for (const blip of blips) {
       let diff = Math.abs(sweepAngle - blip.angle);
