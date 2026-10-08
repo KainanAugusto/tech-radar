@@ -4,6 +4,11 @@ O que a coleta pede, quanto custa, e as armadilhas que **já foram verificadas
 na API real**. Leia antes de mexer no collector: cada seção com "verificado"
 existe porque o comportamento contraria o que se espera do nome do campo.
 
+No portfólio live a coleta ocorre a cada seis horas, com ETag nos metadados,
+timeout 15s, transporte serial, reserva de cota e lease entre jobs. A leitura
+do site não chama GitHub. Regras operacionais atualizadas estão em
+[PORTFOLIO_LIVE.md](PORTFOLIO_LIVE.md); a fórmula do score permanece diária e idempotente.
+
 ---
 
 ## Token

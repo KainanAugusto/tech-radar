@@ -34,7 +34,7 @@ function makeGithubMock() {
 
 describe('DiscoveryService.buildQuery', () => {
 
-  const service = new DiscoveryService({} as any, {} as any);
+  const service = new DiscoveryService({} as any, {} as any, {} as any);
 
   it('inclui faixa de stars, created e pushed, is:public e archived:false', () => {
     const query = service.buildQuery(new Date('2026-08-17T00:00:00Z'));
@@ -62,7 +62,7 @@ describe('DiscoveryService.buildQuery', () => {
 
 describe('DiscoveryService.isNoise', () => {
 
-  const service = new DiscoveryService({} as any, {} as any);
+  const service = new DiscoveryService({} as any, {} as any, {} as any);
 
   it('aceita um candidato normal', () => {
     expect(service.isNoise(makeItem())).toBe(false);
@@ -102,7 +102,7 @@ describe('DiscoveryService.discoverWeekly', () => {
     prisma = makePrismaMock();
     github = makeGithubMock();
 
-    service = new DiscoveryService(prisma as any, github as any);
+    service = new DiscoveryService(prisma as any, github as any, { acquire: jest.fn().mockResolvedValue('owner'), release: jest.fn() } as any);
   });
 
   it('insere candidatos novos e válidos', async () => {

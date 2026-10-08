@@ -20,6 +20,8 @@ const schema = z.object({
 
   COLLECT_CRON: z.string().optional(),
   DISCOVERY_CRON: z.string().optional(),
+  GITHUB_REQUEST_TIMEOUT_MS: z.coerce.number().int().min(1000).max(30000).default(15000),
+  GITHUB_RATE_RESERVE: z.coerce.number().int().min(50).max(1000).default(100),
 });
 
 export type Env = z.infer<typeof schema>;

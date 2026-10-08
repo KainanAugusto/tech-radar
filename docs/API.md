@@ -7,10 +7,10 @@ importa de lá, não redeclara.
 Todo endpoint de leitura responde:
 
 ```
-Cache-Control: public, max-age=1800, stale-while-revalidate=86400
+Cache-Control: public, max-age=60, stale-while-revalidate=300
 ```
 
-O dado muda 1×/dia; meia hora de cache é conservador.
+O cron do portfólio coleta a cada seis horas. O cache de leitura dura60s e nunca dispara coleta externa.
 
 `ThrottlerGuard` global por IP. Estouro → `429`.
 

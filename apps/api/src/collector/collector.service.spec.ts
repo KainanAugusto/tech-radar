@@ -1,5 +1,5 @@
 import { CollectorService } from './collector.service';
-import { GithubGoneError, GithubNotFoundError } from '../github/github.errors';
+import { GithubGoneError, GithubNotFoundError, GithubRateLimitError } from '../github/github.errors';
 import type { GithubRepoData } from '../github/github.types';
 
 function makeRepoData(overrides: Partial<GithubRepoData> = {}): GithubRepoData {
@@ -44,6 +44,7 @@ function makeGithubMock() {
     getRepositoryById: jest.fn(),
     getContributorsCount: jest.fn().mockResolvedValue(42),
     getCommits30dCount: jest.fn().mockResolvedValue(10),
+    getRequestCount: jest.fn().mockReturnValue(0),
   };
 }
 
@@ -64,7 +65,7 @@ describe('CollectorService.collectDaily', () => {
     github = makeGithubMock();
     scoring = makeScoringMock();
 
-    service = new CollectorService(prisma as any, github as any, scoring as any);
+    service = new CollectorService(prisma as any, github as any, scoring as any, { acquire: jest.fn().mockResolvedValue('owner'), release: jest.fn() } as any);
   });
 
   it('processa cada repo ativo e escreve snapshot', async () => {
@@ -202,5 +203,22 @@ describe('CollectorService.collectDaily', () => {
     expect(prisma.collectorRun.update).toHaveBeenCalledWith(
       expect.objectContaining({ data: expect.objectContaining({ status: 'PARTIAL' }) }),
     );
+  });
+
+  it('pausa a coleta inteira ao proteger cota, sem marcar repos como falhos', async () => {
+    prisma.repository.findMany.mockResolvedValue([{ id: 'r1', githubId: 1 }, { id: 'r2', githubId: 2 }]);
+    github.getRepositoryById.mockRejectedValue(new GithubRateLimitError(new Date(Date.now() + 60000)));
+    const summary = await service.collectDaily();
+    expect(summary.paused).toBe(true);
+    expect(summary.reposFailed).toBe(0);
+    expect(github.getRepositoryById).toHaveBeenCalledTimes(1);
+    expect(prisma.repository.update).not.toHaveBeenCalled();
+    expect(prisma.collectorRun.update).toHaveBeenCalledWith(expect.objectContaining({ data: expect.objectContaining({ status: 'PARTIAL' }) }));
+  });
+
+  it('ignora cron/CLI concorrente quando outro processo possui o lease', async () => {
+    service = new CollectorService(prisma as any, github as any, scoring as any, { acquire: jest.fn().mockResolvedValue(null), release: jest.fn() } as any);
+    expect((await service.collectDaily()).skipped).toBe(true);
+    expect(github.getRepositoryById).not.toHaveBeenCalled();
   });
 });

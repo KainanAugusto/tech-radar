@@ -9,8 +9,8 @@ import type {
   Stats,
 } from '@tech-radar/shared';
 
-/** Dado muda 1x/dia — 30min de cache é conservador (docs/API.md, docs/ARQUITETURA.md). */
-const REVALIDATE_SECONDS = 1800;
+/** Cache curto só sobre a API local. Visitantes nunca consomem cota do GitHub. */
+const REVALIDATE_SECONDS = 60;
 
 /**
  * RSC roda no servidor, dentro da rede docker, e resolve o hostname do
@@ -22,7 +22,7 @@ function getApiBaseUrl(): string {
   if (typeof window === 'undefined') {
     return process.env.API_URL_INTERNAL ?? 'http://localhost:3001';
   }
-  return process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3001';
+  return process.env.NEXT_PUBLIC_API_URL ?? `${window.location.origin}${process.env.NEXT_PUBLIC_PORTFOLIO_BASE_PATH ?? ''}`;
 }
 
 export class ApiError extends Error {
@@ -36,7 +36,7 @@ export class ApiError extends Error {
 }
 
 async function apiFetch<T>(path: string, params?: Record<string, unknown>): Promise<T> {
-  const url = new URL(path, getApiBaseUrl());
+  const url = new URL(`${getApiBaseUrl().replace(/\/$/, '')}${path}`);
   if (params) {
     for (const [key, value] of Object.entries(params)) {
       if (value !== undefined && value !== null) url.searchParams.set(key, String(value));
@@ -45,6 +45,7 @@ async function apiFetch<T>(path: string, params?: Record<string, unknown>): Prom
 
   const response = await fetch(url.toString(), {
     next: { revalidate: REVALIDATE_SECONDS },
+    signal: AbortSignal.timeout(8000),
   });
 
   if (!response.ok) {

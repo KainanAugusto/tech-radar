@@ -17,6 +17,8 @@ FROM base AS build
 # so como env de runtime nao funciona — o browser recebe undefined.
 ARG NEXT_PUBLIC_API_URL
 ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL
+ARG NEXT_PUBLIC_PORTFOLIO_BASE_PATH=""
+ENV NEXT_PUBLIC_PORTFOLIO_BASE_PATH=$NEXT_PUBLIC_PORTFOLIO_BASE_PATH
 
 COPY --from=deps /app/node_modules ./node_modules
 COPY --from=deps /app/packages/shared/node_modules ./packages/shared/node_modules
@@ -42,6 +44,7 @@ COPY --from=build /app/apps/web/.next ./apps/web/.next
 COPY --from=build /app/apps/web/public ./apps/web/public
 COPY --from=build /app/apps/web/package.json ./apps/web/
 COPY --from=build /app/apps/web/next.config.ts ./apps/web/
+USER node
 
 WORKDIR /app/apps/web
 EXPOSE 3000

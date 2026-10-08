@@ -13,3 +13,11 @@ export class GithubGoneError extends Error {
     this.name = 'GithubGoneError';
   }
 }
+
+/** Interrompe o job inteiro; nunca continua consumindo a cota limitada. */
+export class GithubRateLimitError extends Error {
+  constructor(public readonly retryAt: Date) {
+    super(`GitHub quota protected until ${retryAt.toISOString()}`);
+    this.name = 'GithubRateLimitError';
+  }
+}

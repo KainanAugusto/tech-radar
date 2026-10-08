@@ -12,6 +12,8 @@ coverage
 .env
 .env.local
 .env.*.local
+.env.production
+.portfolio
 
 *.log
 .DS_Store

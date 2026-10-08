@@ -1,6 +1,6 @@
 # Tech Radar
 
-Sinal, não ruído. Tech Radar acompanha o crescimento de ~300 projetos
+Sinal, não ruído. Tech Radar acompanha o crescimento de ~500 projetos
 open-source do GitHub e calcula um **Growth Score** próprio — percentil
 dentro do conjunto monitorado, não contagem bruta de stars — para responder
 uma pergunta que "mais estrelado" não responde: **o que está crescendo
@@ -29,12 +29,17 @@ agora, relativo ao resto**.
 Toda fórmula, peso e gate estão especificados (não só implementados) em
 [docs/REGRAS-DE-NEGOCIO.md](docs/REGRAS-DE-NEGOCIO.md).
 
+A [publicação no portfólio](https://kainan.site/portfolio/tech-radar/) usa a API real,
+coleta GitHub a cada seis horas e discovery semanal. Transporte serial, timeout,
+ETags, reserva de cota e lease persistido mantêm as visitas independentes do provedor.
+Operação: [docs/PORTFOLIO_LIVE.md](docs/PORTFOLIO_LIVE.md).
+
 ## Stack
 
 | Camada | Escolha |
 |---|---|
 | Frontend | Next.js 16 (App Router, RSC), TypeScript, Tailwind, shadcn/ui, Recharts |
-| Backend | NestJS 10, Prisma 6, PostgreSQL 16 |
+| Backend | NestJS 11, Prisma 6, PostgreSQL 16 |
 | Dados | GitHub REST API (busca, coleta diária e discovery semanal) |
 | Jobs | `@nestjs/schedule`, no próprio processo da API — sem fila, sem Redis |
 | Deploy | Docker Compose, servidor único, 3 containers |

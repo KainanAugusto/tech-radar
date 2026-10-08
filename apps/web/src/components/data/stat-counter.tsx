@@ -20,7 +20,7 @@ export function StatCounter({ value, label, className }: StatCounterProps) {
   const reducedMotion = usePrefersReducedMotion();
 
   return (
-    <div className={cn('border border-border px-4 py-3', className)}>
+    <div className={cn('border border-border bg-background/65 px-4 py-3', className)}>
       <div className="font-data text-2xl tabular-nums text-foreground">
         {value === null ? (
           '—'

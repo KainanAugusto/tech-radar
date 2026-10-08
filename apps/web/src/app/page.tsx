@@ -23,19 +23,24 @@ export default async function HomePage() {
   return (
     <div className="mx-auto max-w-6xl px-4 py-10">
       {/* Hero — a cena de radar (DESIGN.md § 5.4) é o visual principal, não decoração de fundo. */}
-      <section className="grid grid-cols-1 items-center gap-8 border-b border-border pb-10 md:grid-cols-[minmax(0,1fr)_20rem]">
+      <section className="radar-hero grid grid-cols-1 items-center gap-8 overflow-hidden border border-border p-5 sm:p-8 md:grid-cols-[minmax(0,1fr)_20rem]">
         <div>
+          <span className="mb-4 inline-flex items-center gap-2 font-data text-[11px] uppercase tracking-[0.2em] text-signal-amber"><span className="h-1.5 w-1.5 rounded-full bg-signal-amber" aria-hidden="true" />Open source intelligence</span>
           <BlurText text="Signal, not noise." className="font-display text-4xl text-foreground sm:text-5xl" />
           <p className="mt-3 max-w-xl text-sm text-muted-foreground">
             Tech Radar tracks {stats.reposTracked} open-source repositories and ranks how fast each one is actually
             growing — relative to the tracked set, not in absolute stars.
           </p>
+          <div className="mt-5 flex flex-wrap gap-3">
+            <Link href="/explore" className="inline-flex min-h-11 items-center border border-signal-amber bg-signal-amber px-4 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-85">Explore repositories →</Link>
+            <Link href="/methodology" className="inline-flex min-h-11 items-center border border-border bg-surface/80 px-4 text-sm text-foreground transition-colors hover:border-signal-cyan">How the score works</Link>
+          </div>
           <p className="mt-4 font-data text-xs text-muted-foreground">
             Latest snapshot:{' '}
             {stats.latestSnapshotAt ? new Date(stats.latestSnapshotAt).toISOString().slice(0, 10) : 'not collected yet'}{' '}
             · {stats.historySpanDays}d captured span
           </p>
-          <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4 md:grid-cols-2">
+          <div className="mt-6 grid grid-cols-2 gap-3">
             <StatCounter value={stats.reposTracked} label="Repos tracked" />
             <StatCounter value={stats.languagesTracked} label="Languages" />
             <StatCounter value={stats.collectionDays} label="Collection days" />
@@ -52,6 +57,7 @@ export default async function HomePage() {
             View all
           </Link>
         </div>
+        <p className="mt-2 text-sm text-muted-foreground">Relative growth, ranked with transparent signals. Every value links back to its evidence.</p>
         <div className="mt-4">
           {trendingTop5.length === 0 ? (
             <EmptyState variant="trending-empty" />

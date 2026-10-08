@@ -3,7 +3,7 @@ import { AnalyticsService } from './analytics.service';
 import { TrendingQueryDto } from './dto/trending-query.dto';
 import { HiddenGemsQueryDto } from './dto/hidden-gems-query.dto';
 
-const CACHE_HEADER = 'public, max-age=1800, stale-while-revalidate=86400';
+const CACHE_HEADER = 'public, max-age=60, stale-while-revalidate=300';
 
 @Controller()
 export class AnalyticsController {

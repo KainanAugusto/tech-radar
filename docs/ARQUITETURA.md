@@ -1,13 +1,13 @@
 # Arquitetura
 
 Três containers num servidor. Sem orquestrador, sem cache distribuído, sem
-fila. O dado muda uma vez por dia — quase toda complexidade que se poderia
+fila. A coleta é periódica, a cada seis horas no portfólio — quase toda complexidade que se poderia
 adicionar aqui não teria o que fazer.
 
 ```
 ┌──────────────┐        ┌──────────────┐        ┌──────────────┐
 │  web :3000   │  HTTP  │  api :3001   │  SQL   │ postgres:5432│
-│  Next.js 15  ├───────►│  NestJS 10   ├───────►│      16      │
+│  Next.js 16  ├───────►│  NestJS 11   ├───────►│      16      │
 │  RSC + ISR   │        │  + cron      │        │              │
 └──────────────┘        └──────┬───────┘        └──────────────┘
                                │ HTTPS
@@ -20,7 +20,7 @@ adicionar aqui não teria o que fazer.
 ## Fluxo de dados
 
 ```
-03:00 UTC — cron diário
+00:03, 06:03, 12:03 e 18:03 UTC — cron no portfólio
     │
     ├─ carrega repos ativos do banco
     ├─ para cada repo: 3 requests (detalhe, contributors, commits)
@@ -74,12 +74,12 @@ segundo caminho de código para "rodar manualmente".
 
 ## Cache — por que não tem Redis
 
-O dado muda 1×/dia. Isso dispensa cache de aplicação inteiramente:
+O cron do portfólio coleta a cada seis horas. A API lê métricas persistidas:
 
 | Camada | Estratégia |
 |---|---|
-| API | `Cache-Control: public, max-age=1800, stale-while-revalidate=86400` |
-| Web | RSC com `fetch(..., { next: { revalidate: 1800 } })` |
+| API | `Cache-Control: public, max-age=60, stale-while-revalidate=300` |
+| Web | RSC com `fetch(..., { next: { revalidate: 60 } })` e timeout 8s |
 | Banco | `RepositoryMetrics` já é o resultado pré-computado |
 
 `RepositoryMetrics` **é** a camada de cache, e é durável. Redis seria uma

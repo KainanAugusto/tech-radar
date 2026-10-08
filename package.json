@@ -21,6 +21,13 @@
     "demo:export": "node scripts/export-demo.mjs",
     "demo:capture": "node scripts/capture-demo.cjs"
   },
+  "pnpm": {
+    "overrides": {
+      "@prisma/config>deepmerge-ts": "^8.0.0",
+      "qs": "^6.16.0",
+      "proxy-addr": "^2.0.8"
+    }
+  },
   "devDependencies": {
     "typescript": "^5.7.2"
   }

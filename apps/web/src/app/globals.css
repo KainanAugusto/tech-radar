@@ -8,9 +8,13 @@
  */
 @import 'tailwindcss';
 @import 'tw-animate-css';
-@import 'shadcn/tailwind.css';
+@import './shadcn.css';
 
 @custom-variant dark (&:is(.dark *));
+
+.radar-hero {
+  background: radial-gradient(ellipse at 90% 10%, rgb(255 180 84 / 8%), transparent 58%), var(--surface);
+}
 
 /*
  * Identidade "radar instrumento" — docs/DESIGN.md § 5, ADR-0009.

@@ -13,7 +13,8 @@ async function bootstrap() {
     logger: ['error', 'warn', 'log'],
   });
 
-  app.enableCors();
+  app.getHttpAdapter().getInstance().disable('x-powered-by');
+  app.getHttpAdapter().getInstance().set('trust proxy', 1);
   app.setGlobalPrefix('api');
   app.useGlobalPipes(
     new ValidationPipe({

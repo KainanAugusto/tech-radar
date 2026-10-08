@@ -15,6 +15,19 @@ const nextConfig: NextConfig =
         images: { unoptimized: true },
         experimental: { cpus: 2 },
       }
-    : {};
+    : {
+        basePath: process.env.NEXT_PUBLIC_PORTFOLIO_BASE_PATH ?? '',
+        trailingSlash: true,
+        poweredByHeader: false,
+        experimental: { cpus: 2 },
+        cacheMaxMemorySize: 8 * 1024 * 1024,
+        async headers() {
+          return [{ source: '/:path*', headers: [
+            { key: 'X-Content-Type-Options', value: 'nosniff' },
+            { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+            { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
+          ] }];
+        },
+      };
 
 export default nextConfig;

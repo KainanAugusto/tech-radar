@@ -256,3 +256,18 @@ model CollectorRun {
   @@index([kind, startedAt])
   @@index([startedAt])
 }
+
+/// Lease compartilhado entre cron e CLI. Expira após queda do processo.
+model DataJobLease {
+  key       String   @id
+  owner     String
+  expiresAt DateTime
+}
+
+/// Somente metadados públicos normalizados; ETag evita consumir cota sem mudança.
+model GithubRepositoryCache {
+  githubId  Int      @id
+  etag      String
+  data      Json
+  fetchedAt DateTime @default(now())
+}

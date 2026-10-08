@@ -12,7 +12,7 @@ de gate exige atualizar a doc, os testes e a página `/methodology` no mesmo com
 | Camada | Escolha |
 |---|---|
 | Frontend | Next.js 16 (App Router, RSC), TypeScript, Tailwind, shadcn/ui, Recharts |
-| Backend | NestJS 10, Prisma 6, PostgreSQL 16 |
+| Backend | NestJS 11, Prisma 6, PostgreSQL 16 |
 | Dados | GitHub REST API (+ GraphQL só no backfill) |
 | Jobs | `@nestjs/schedule` no próprio processo da API |
 | Deploy | Docker Compose, servidor único |

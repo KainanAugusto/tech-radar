@@ -3,8 +3,8 @@ import { RepositoriesService } from './repositories.service';
 import { ListRepositoriesQueryDto } from './dto/list-repositories.dto';
 import { HistoryQueryDto } from './dto/history-query.dto';
 
-/** Cache de 30min — o dado muda 1x/dia (docs/API.md). */
-const CACHE_HEADER = 'public, max-age=1800, stale-while-revalidate=86400';
+/** Cache de leitura local; não dispara coleta externa (docs/API.md). */
+const CACHE_HEADER = 'public, max-age=60, stale-while-revalidate=300';
 
 @Controller('repositories')
 export class RepositoriesController {

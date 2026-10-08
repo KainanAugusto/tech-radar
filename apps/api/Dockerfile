@@ -1,7 +1,7 @@
 # Build a partir da RAIZ do monorepo:
 #   docker build -f apps/api/Dockerfile .
 FROM node:22-alpine AS base
-RUN corepack enable
+RUN apk add --no-cache openssl && corepack enable
 WORKDIR /app
 
 # ── deps ─────────────────────────────────────────────────────────────
@@ -39,9 +39,10 @@ COPY --from=build /app/apps/api/package.json ./apps/api/
 COPY apps/api/prisma ./apps/api/prisma
 # Curadoria: lida pelo comando de seed em runtime.
 COPY data ./data
+USER node
 
 WORKDIR /app/apps/api
 EXPOSE 3001
 
 # Aplica migrations pendentes antes de subir. Idempotente.
-CMD ["sh", "-c", "npx prisma migrate deploy && node dist/main.js"]
+CMD ["sh", "-c", "node node_modules/prisma/build/index.js migrate deploy && node dist/main.js"]

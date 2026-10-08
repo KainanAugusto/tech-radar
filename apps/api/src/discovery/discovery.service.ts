@@ -1,6 +1,7 @@
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { GithubService } from '../github/github.service';
+import { DataJobLeaseService } from '../github/data-job-lease.service';
 import { getIsoWeekNumber } from '../common/dates';
 import type { GithubSearchItem } from '../github/github.types';
 
@@ -52,6 +53,7 @@ export class DiscoveryService {
   constructor(
     @Inject(PrismaService) private readonly prisma: PrismaService,
     @Inject(GithubService) private readonly github: GithubService,
+    @Inject(DataJobLeaseService) private readonly lease: DataJobLeaseService,
   ) {}
 
   /**
@@ -87,6 +89,19 @@ export class DiscoveryService {
   }
 
   async discoverWeekly(options: DiscoverOptions = {}): Promise<DiscoverSummary> {
+    const owner = options.dryRun ? null : await this.lease.acquire();
+    if (!options.dryRun && !owner) {
+      this.logger.log('Coleta GitHub em andamento; discovery adiado.');
+      return { query: this.buildQuery(options.at), candidatesFound: 0, candidatesFiltered: 0, candidatesAlreadyKnown: 0, candidatesInserted: 0 };
+    }
+    try {
+      return await this.discoverUnlocked(options);
+    } finally {
+      if (owner) await this.lease.release(owner);
+    }
+  }
+
+  private async discoverUnlocked(options: DiscoverOptions): Promise<DiscoverSummary> {
     const { dryRun = false, at = new Date() } = options;
     const query = this.buildQuery(at);
     this.logger.log(`Discovery query: ${query}${dryRun ? ' [dry-run]' : ''}`);

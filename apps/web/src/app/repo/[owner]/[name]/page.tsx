@@ -1,5 +1,4 @@
 import { isPortfolioDemo } from '@/lib/demo-mode';
-import { readDemoSnapshot } from '@/lib/demo-snapshot';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { CATEGORY_LABELS } from '@tech-radar/shared';
@@ -45,11 +44,11 @@ export default async function RepoDetailPage({ params, searchParams }: RepoDetai
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-8">
-      <div className="flex flex-wrap items-start justify-between gap-4">
+      <div className="radar-hero flex flex-wrap items-start justify-between gap-4 border border-border p-5 sm:p-7">
         <div className="min-w-0">
           <p className="font-data text-sm text-muted-foreground">{repo.owner}</p>
-          <h1 className="font-display text-3xl">{repo.name}</h1>
-          {repo.description && <p className="mt-2 max-w-xl text-sm text-muted-foreground">{repo.description}</p>}
+          <h1 className="break-words font-display text-3xl sm:text-4xl">{repo.name}</h1>
+          {repo.description && <p className="mt-2 max-w-xl [overflow-wrap:anywhere] text-sm text-muted-foreground">{repo.description}</p>}
           {repo.categories.length > 0 && (
             <div className="mt-2 flex flex-wrap gap-1.5">
               {repo.categories.map((c) => (
@@ -67,7 +66,7 @@ export default async function RepoDetailPage({ params, searchParams }: RepoDetai
           href={repo.url}
           target="_blank"
           rel="noreferrer"
-          className="shrink-0 text-sm text-muted-foreground hover:text-foreground hover:underline"
+          className="inline-flex min-h-11 shrink-0 items-center border border-signal-amber px-4 text-sm text-signal-amber hover:bg-signal-amber/10"
         >
           View on GitHub →
         </a>
@@ -87,7 +86,7 @@ export default async function RepoDetailPage({ params, searchParams }: RepoDetai
         )}
       </div>
 
-      <div className="mt-6 grid grid-cols-2 gap-x-4 gap-y-5 sm:grid-cols-4">
+      <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
         <Stat label="Stars" value={formatNumber(repo.stars)} />
         <Stat
           label="30d change"
@@ -108,7 +107,7 @@ export default async function RepoDetailPage({ params, searchParams }: RepoDetai
         <Stat label="Momentum" node={<MomentumIndicator momentumScore={repo.momentumScore} />} />
       </div>
 
-      <div className="mt-10">
+      <div className="mt-10 min-w-0 border border-border bg-surface/40 p-4 sm:p-6">
         <div className="flex items-center justify-between">
           <h2 className="font-display text-xl">History</h2>
           <nav aria-label="History range" className="flex items-center gap-1 font-data text-xs">
@@ -142,7 +141,7 @@ export default async function RepoDetailPage({ params, searchParams }: RepoDetai
         </div>
       </div>
 
-      <div className="mt-10">
+      <div className="mt-6 border border-border bg-surface/40 p-4 sm:p-6">
         <h2 className="font-display text-xl">Score breakdown</h2>
         <p className="mt-1 text-xs text-muted-foreground">
           Unavailable components don&apos;t zero out the score — remaining weights renormalize.
@@ -163,10 +162,10 @@ interface StatProps {
 }
 
 function Stat({ label, value, node, tooltip }: StatProps) {
-  const content = <div className="font-data text-lg tabular-nums text-foreground">{node ?? value}</div>;
+  const content = <div className="break-words font-data text-lg tabular-nums text-foreground">{node ?? value}</div>;
 
   return (
-    <div>
+    <div className="min-w-0 border border-border bg-surface/40 p-3">
       <div className="text-xs text-muted-foreground">{label}</div>
       {tooltip ? (
         <Tooltip>
@@ -180,9 +179,4 @@ function Stat({ label, value, node, tooltip }: StatProps) {
       )}
     </div>
   );
-}
-
-export async function generateStaticParams() {
-  if (!isPortfolioDemo) return [];
-  return (await readDemoSnapshot()).repositories.map(({ owner, name }) => ({ owner, name }));
 }

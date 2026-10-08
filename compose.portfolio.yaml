@@ -1,0 +1,66 @@
+name: tech-radar-live
+services:
+  api:
+    image: ${TECH_RADAR_API_IMAGE}
+    container_name: tech-radar-api
+    restart: unless-stopped
+    env_file: .env.production
+    environment:
+      API_PORT: 3001
+      TZ: UTC
+      NODE_ENV: production
+      NODE_OPTIONS: --max-old-space-size=96
+    ports: ["127.0.0.1:3013:3001"]
+    networks: [apps]
+    read_only: true
+    tmpfs: ["/tmp:size=32m,mode=1777"]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 128m
+    cpus: 0.4
+    pids_limit: 80
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3001/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 25s
+    logging:
+      driver: json-file
+      options: {max-size: 5m, max-file: "2"}
+  web:
+    image: ${TECH_RADAR_WEB_IMAGE}
+    container_name: tech-radar-web
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      TZ: UTC
+      API_URL_INTERNAL: http://tech-radar-api:3001
+      NEXT_PUBLIC_PORTFOLIO_BASE_PATH: /portfolio/tech-radar
+      NODE_OPTIONS: --max-old-space-size=128
+    depends_on:
+      api: {condition: service_healthy}
+    ports: ["127.0.0.1:3012:3000"]
+    networks: [apps]
+    read_only: true
+    tmpfs:
+      - "/tmp:size=32m,mode=1777"
+      - "/app/apps/web/.next/cache:size=16m,uid=1000,gid=1000"
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 160m
+    cpus: 0.4
+    pids_limit: 80
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/portfolio/tech-radar').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 25s
+    logging:
+      driver: json-file
+      options: {max-size: 5m, max-file: "2"}
+networks:
+  apps:
+    external: true
+    name: apps-internal

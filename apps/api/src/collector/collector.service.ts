@@ -1,7 +1,8 @@
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { GithubService } from '../github/github.service';
-import { GithubGoneError, GithubNotFoundError } from '../github/github.errors';
+import { GithubGoneError, GithubNotFoundError, GithubRateLimitError } from '../github/github.errors';
+import { DataJobLeaseService } from '../github/data-job-lease.service';
 import { todayUtcDateOnly } from '../common/dates';
 import { ScoringService } from '../scoring/scoring.service';
 
@@ -15,6 +16,8 @@ export interface CollectSummary {
   reposFailed: number;
   snapshotsWritten: number;
   requestsUsed: number;
+  paused?: boolean;
+  skipped?: boolean;
 }
 
 /** Repo mínimo que o loop de coleta precisa — evita acoplar ao tipo Prisma inteiro. */
@@ -36,14 +39,36 @@ const COURTESY_DELAY_MS = 100;
 @Injectable()
 export class CollectorService {
   private readonly logger = new Logger(CollectorService.name);
+  private collecting = false;
 
   constructor(
     @Inject(PrismaService) private readonly prisma: PrismaService,
     @Inject(GithubService) private readonly github: GithubService,
     @Inject(ScoringService) private readonly scoring: ScoringService,
+    @Inject(DataJobLeaseService) private readonly lease: DataJobLeaseService,
   ) {}
 
   async collectDaily(options: CollectOptions = {}): Promise<CollectSummary> {
+    const empty = { reposProcessed: 0, reposOk: 0, reposFailed: 0, snapshotsWritten: 0, requestsUsed: 0, skipped: true };
+    if (this.collecting) return empty;
+    this.collecting = true;
+    let owner: string | null = null;
+    try {
+      if (!options.dryRun) {
+        owner = await this.lease.acquire();
+        if (!owner) {
+          this.logger.log('Coleta já em andamento; disparo ignorado.');
+          return empty;
+        }
+      }
+      return await this.collectUnlocked(options);
+    } finally {
+      this.collecting = false;
+      if (owner) await this.lease.release(owner);
+    }
+  }
+
+  private async collectUnlocked(options: CollectOptions): Promise<CollectSummary> {
     const { dryRun = false } = options;
     const today = todayUtcDateOnly();
 
@@ -81,16 +106,23 @@ export class CollectorService {
     let reposOk = 0;
     let reposFailed = 0;
     let snapshotsWritten = 0;
+    let reposProcessed = 0;
+    let paused = false;
+    const startedAt = Date.now();
+    const requestCountBefore = this.github.getRequestCount();
 
     for (const repo of repos) {
+      if (Date.now() - startedAt >= 50 * 60 * 1000) {
+        paused = true;
+        break;
+      }
+      reposProcessed++;
       try {
-        const data = await this.github.getRepositoryById(repo.githubId);
+        const data = await this.github.getRepositoryById(repo.githubId, !dryRun);
         requestsUsed++;
 
-        const [contributors, commits30d] = await Promise.all([
-          this.github.getContributorsCount(data.owner, data.name),
-          this.github.getCommits30dCount(data.owner, data.name),
-        ]);
+        const contributors = await this.github.getContributorsCount(data.owner, data.name);
+        const commits30d = await this.github.getCommits30dCount(data.owner, data.name);
         requestsUsed += 2;
 
         if (!dryRun) {
@@ -139,6 +171,11 @@ export class CollectorService {
         reposOk++;
         snapshotsWritten++;
       } catch (err) {
+        if (err instanceof GithubRateLimitError) {
+          this.logger.warn(err.message);
+          paused = true;
+          break;
+        }
         reposFailed++;
         await this.handleRepoError(repo, err, dryRun);
       }
@@ -147,11 +184,12 @@ export class CollectorService {
     }
 
     const summary: CollectSummary = {
-      reposProcessed: repos.length,
+      reposProcessed,
       reposOk,
       reposFailed,
       snapshotsWritten,
-      requestsUsed,
+      requestsUsed: this.github.getRequestCount() - requestCountBefore || requestsUsed,
+      ...(paused ? { paused: true } : {}),
     };
 
     this.logger.log(
@@ -203,7 +241,7 @@ export class CollectorService {
     await this.prisma.collectorRun.update({
       where: { id: runId },
       data: {
-        status: summary.reposFailed === 0 ? 'SUCCESS' : summary.reposOk > 0 ? 'PARTIAL' : 'FAILED',
+        status: summary.paused ? 'PARTIAL' : summary.reposFailed === 0 ? 'SUCCESS' : summary.reposOk > 0 ? 'PARTIAL' : 'FAILED',
         finishedAt: new Date(),
         reposProcessed: summary.reposProcessed,
         reposOk: summary.reposOk,
