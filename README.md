@@ -1,5 +1,10 @@
 # Tech Radar
 
+> **In English** — Tech Radar tracks the growth of ~500 open-source GitHub projects and ranks them with its own Growth Score: a damped growth rate converted into a percentile within the tracked set, so a small project growing fast can compete with a giant. It adds momentum (7-day pace vs. the 30-day average), a weekly hidden-gems discovery job and a `/methodology` page that shows the full formula with real numbers.
+>
+> **Stack:** Next.js 16 · NestJS 11 · Prisma 6 · PostgreSQL 16 · 147 automated tests. Live demo: https://kainan.site/portfolio/tech-radar/
+
+
 Sinal, não ruído. Tech Radar acompanha o crescimento de ~500 projetos
 open-source do GitHub e calcula um **Growth Score** próprio — percentil
 dentro do conjunto monitorado, não contagem bruta de stars — para responder
