@@ -76,7 +76,7 @@ docker compose up -d --build
 
 Starts the 3 containers (`postgres`, `api`, `web`) locally.
 
-**In production (VPS), deploys are automatic:** a push to `main` builds the images in GitHub Actions, publishes them to GHCR and restarts the containers over SSH. See [docs/DEPLOY.md](docs/DEPLOY.md) for the initial setup (secrets, SSH key, server `.env`).
+**In production (VPS), deploys are manual:** the Deploy workflow (run on demand from GitHub Actions) builds the images in GitHub Actions, publishes them to GHCR and restarts the containers over SSH. See [docs/DEPLOY.md](docs/DEPLOY.md) for the initial setup (secrets, SSH key, server `.env`).
 
 ### Portfolio demo
 
@@ -88,7 +88,7 @@ The frontend can be exported in read-only mode with real historical data and no 
 pnpm test
 ```
 
-Runs the unit tests (147 automated tests). Most of them cover `apps/api/src/scoring/`, the scoring engine.
+Runs the unit tests (158 automated tests). Most of them cover `apps/api/src/scoring/`, the scoring engine.
 
 ## Status
 

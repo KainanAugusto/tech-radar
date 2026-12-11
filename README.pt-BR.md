@@ -91,14 +91,14 @@ Sobe os 3 containers (`postgres`, `api` com o cron ligado via
 única de propósito — o agendamento vive dentro do processo
 ([ADR-0005](docs/adr/0005-instancia-unica-por-causa-do-cron.md)).
 
-**Em produção (VPS), o deploy é automático:** push na `main` builda as
-imagens no GitHub Actions, publica no GHCR e reinicia os containers via SSH —
+**Em produção (VPS), o deploy é manual:** o workflow Deploy (disparo manual no
+GitHub Actions) builda as imagens no GitHub Actions, publica no GHCR e reinicia os containers via SSH —
 ver [docs/DEPLOY.md](docs/DEPLOY.md) para o setup inicial (secrets, chave SSH,
 `.env` do servidor).
 
 ## Status atual
 
-O motor de score, a API e o frontend estão completos e testados (147 testes
+O motor de score, a API e o frontend estão completos e testados (158 testes
 automatizados). O que falta é **calendário, não código**: o produto precisa
 de dias reais de coleta contínua para sair de `BUILDING` — não existe atalho
 de backfill de histórico, porque o GitHub restringiu o endpoint de

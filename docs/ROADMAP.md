@@ -34,7 +34,7 @@ histórico que não volta.
       seed + 181 via discovery real = 316 repos ativos, dia 1 de snapshot
       gravado para todos, `RepositoryMetrics` recomputado (`BUILDING` para
       todos, como esperado com < 7 dias de histórico). Achados nessa validação (não
-      pegos pelos 147 testes, que rodam via ts-jest, não `tsx`):
+      pegos pelos 158 testes, que rodam via ts-jest, não `tsx`):
       1. DI silenciosamente `undefined` sob `tsx` em vários serviços/
          controllers — corrigido com `@Inject()` explícito em todo parâmetro
          de construtor (`nest start`/`nest build`, via tsc, nunca teve o
@@ -92,7 +92,7 @@ histórico que não volta.
       qualquer repo de `BUILDING`.
 
 **Critério de saída:** 3 dias consecutivos de snapshot, sem duplicata e sem gap.
-Código pronto, testado (147 testes, build limpo) **e validado com execução
+Código pronto, testado (158 testes, build limpo) **e validado com execução
 real** — falta só manter o processo rodando pelos 3 dias.
 
 Nada de frontend antes disso. O collector rodando enquanto a UI é construída é
@@ -132,7 +132,7 @@ o único caminho para sair de `BUILDING`.
 Verificado de ponta a ponta contra Postgres real com dados fixture (não só
 mocks): rate limiter cortando em 120, mediana de linguagem batendo o cálculo
 manual, hidden gem excluindo arquivado/grande/parado, trending excluindo
-BUILDING. 147 testes automatizados, build de produção limpo.
+BUILDING. 158 testes automatizados, build de produção limpo.
 
 ## Fase 3 — Frontend ✅
 
