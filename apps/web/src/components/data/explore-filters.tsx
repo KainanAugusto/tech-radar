@@ -19,7 +19,7 @@ const ANY = '__any__';
 const DEBOUNCE_MS = 400;
 
 /**
- * Filtro vive em `searchParams`, nunca `useState` como autoridade (CLAUDE.md)
+ * Filtro vive em `searchParams`, nunca `useState` como autoridade (ver docs/DESIGN.md)
  * — o estado local aqui é só buffer de digitação até o debounce commitar na
  * URL. Busca usa `Input` puro (não `Command`): não há lista client-side pra
  * filtrar, é uma query de texto livre contra a API paginada — `Command` é

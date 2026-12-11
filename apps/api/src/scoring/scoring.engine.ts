@@ -95,11 +95,11 @@ function computePerRepoWindows(repo: RepoInput): PerRepoWindows {
 /**
  * Motor de score completo: repos + snapshots → métricas. Função pura, sem
  * I/O, sem `new Date()` interno — "agora" é sempre o parâmetro `now`
- * (CLAUDE.md: motor de score é função pura, testável isoladamente).
+ * (ARQUITETURA.md: motor de score é função pura, testável isoladamente).
  *
  * Batch sobre o conjunto INTEIRO de propósito: percentil exige comparar
  * contra todo mundo, então não existe "recalcular um repo isolado"
- * (CLAUDE.md #7).
+ * (REGRAS-DE-NEGOCIO.md §8).
  */
 export function computeAllMetrics(repos: RepoInput[], now: Date): RepoMetricsResult[] {
   const perRepo = repos.map(computePerRepoWindows);

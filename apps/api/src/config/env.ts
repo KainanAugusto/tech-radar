@@ -32,7 +32,7 @@ export function loadEnv(): Env {
   if (cached) return cached;
 
   /**
-   * CLAUDE.md invariante #2: TZ=UTC em todo processo. Snapshot é chaveado por
+   * Invariante TZ=UTC (docs/ARQUITETURA.md): em todo processo. Snapshot é chaveado por
    * data UTC — um processo em outro fuso grava a data errada de madrugada e
    * cria gap fantasma. Isto é lido pelo runtime ANTES do nosso código rodar,
    * então só podemos detectar e recusar continuar, não corrigir.

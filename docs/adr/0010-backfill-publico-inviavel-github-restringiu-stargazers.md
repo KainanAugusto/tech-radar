@@ -57,7 +57,7 @@ de fora do repositório.
    moldes do ADR-0003.
 2. **O produto nasce sem atalho de histórico.** `daysTracked` cresce só pela
    coleta diária real, a partir de quando cada repo entrou no radar. Os gates
-   de `historyQuality` (CLAUDE.md #8, REGRAS-DE-NEGOCIO.md §3) continuam
+   de `historyQuality` (REGRAS-DE-NEGOCIO.md §3) continuam
    exatamente como especificados — eles já foram desenhados para tratar
    histórico parcial como caminho normal, então nenhuma fórmula muda.
 3. **Consequência de calendário, não de código:** todo repo novo passa
@@ -110,6 +110,5 @@ Dado fabricado com passos extras. Mesma objeção do ADR-0003 a "gerar
 snapshots históricos plausíveis".
 
 **Manter `pnpm backfill` como stub que sempre falha, "para documentar a
-intenção".** Código morto que engana leitura — CLAUDE.md já pede para não
-manter meio-implementado. Este ADR é o registro; o script não precisa existir
+intenção".** Código morto que engana leitura — não se mantém meio-implementado. Este ADR é o registro; o script não precisa existir
 para isso.

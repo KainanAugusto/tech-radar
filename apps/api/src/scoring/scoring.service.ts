@@ -19,7 +19,7 @@ export class ScoringService {
   constructor(@Inject(PrismaService) private readonly prisma: PrismaService) {}
 
   /**
-   * Recalcula `RepositoryMetrics` para TODO o conjunto (CLAUDE.md #7 — não
+   * Recalcula `RepositoryMetrics` para TODO o conjunto (REGRAS-DE-NEGOCIO.md §8 — não
    * existe "recalcular um repo isolado"). Inclui repos inativos/arquivados
    * de propósito: a listagem (Trending/Hidden Gems) já filtra por
    * `active`/`archived` — não há motivo para apagar o último score

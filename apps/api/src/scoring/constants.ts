@@ -1,7 +1,7 @@
 /**
  * Constantes normativas — vêm de docs/REGRAS-DE-NEGOCIO.md. Mudar qualquer
  * valor aqui exige atualizar a doc, os testes e /methodology no mesmo commit
- * (CLAUDE.md).
+ * (docs/CONVENTIONS.md).
  */
 
 /** "Público inicial imaginário" — ver REGRAS-DE-NEGOCIO § 1. */

@@ -15,7 +15,7 @@ const repoConfigSchema = z.object({
 export interface RepoConfigEntry {
   owner: string;
   name: string;
-  /** `owner/name` como escrito no yaml — usado em log, não em coleta (CLAUDE.md #1). */
+  /** `owner/name` como escrito no yaml — usado em log, não em coleta (MODELO-DE-DADOS.md, githubId). */
   repo: string;
   categories: (typeof CATEGORIES)[number][];
 }

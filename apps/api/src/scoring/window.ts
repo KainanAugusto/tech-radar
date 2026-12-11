@@ -10,7 +10,7 @@ export interface ResolvedWindow {
 
 /**
  * "Snapshot mais recente com ≥ N dias de idade", nunca `hoje - N` literal
- * (CLAUDE.md #4). Por métrica: um snapshot de backfill só tem `stars`
+ * (REGRAS-DE-NEGOCIO.md §3). Por métrica: um snapshot de backfill só tem `stars`
  * preenchido, então a janela de forks/contributors precisa ignorá-lo.
  *
  * Algoritmo (REGRAS-DE-NEGOCIO § 3):

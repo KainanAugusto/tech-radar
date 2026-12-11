@@ -34,7 +34,7 @@ const COURTESY_DELAY_MS = 100;
  * Job diário: 3 requests por repo (repo, contributors, commits), upsert de
  * snapshot idempotente. Ao final, recomputa `RepositoryMetrics` do
  * conjunto INTEIRO via ScoringService — nunca por repo isolado
- * (ARQUITETURA.md, CLAUDE.md #7). Dry-run pula as duas coisas.
+ * (ARQUITETURA.md, REGRAS-DE-NEGOCIO.md §8). Dry-run pula as duas coisas.
  */
 @Injectable()
 export class CollectorService {
@@ -198,7 +198,7 @@ export class CollectorService {
 
     if (!dryRun) {
       // Sobre o conjunto inteiro, mesmo com falhas parciais — histórico
-      // parcial é normal, não motivo para pular o recálculo (CLAUDE.md #8).
+      // parcial é normal, não motivo para pular o recálculo (REGRAS-DE-NEGOCIO.md §3).
       await this.scoring.recomputeAll();
     }
 

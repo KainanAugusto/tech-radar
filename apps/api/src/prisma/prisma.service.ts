@@ -2,7 +2,7 @@ import { Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/commo
 import { PrismaClient } from '@prisma/client';
 
 /**
- * Única porta para o banco (CLAUDE.md). Todo acesso a dado passa por aqui —
+ * Única porta para o banco (ARQUITETURA.md). Todo acesso a dado passa por aqui —
  * sem SQL cru fora de agregação de ranking (mediana por linguagem).
  */
 @Injectable()

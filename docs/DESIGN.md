@@ -284,7 +284,7 @@ tem um trabalho, e nenhum trabalho se repete em duas bibliotecas.
 
 Quatro ecossistemas de componente animado (Skiper + React Bits + Origin Kit +
 uma quarta coisa) numa dashboard de ranking é o oposto de "sem
-over-engineering" (CLAUDE.md). Skiper cobre o polimento shadcn-nativo; React
+over-engineering" (ver docs/ROADMAP.md, Fora de escopo). Skiper cobre o polimento shadcn-nativo; React
 Bits cobre o efeito solto (contador, texto, fundo). Entre os dois, a
 superfície de necessidade do produto está coberta. Origin Kit some da lista
 por padrão — mantido como nota, não como dependência.

@@ -9,8 +9,7 @@ interface WindowToggleProps {
 }
 
 /**
- * Filtro vive na URL, não em `useState` (CLAUDE.md: "Filtro de página é
- * searchParams") — compartilhável, funciona com back/forward do browser.
+ * Filtro vive na URL, não em `useState` (ver docs/DESIGN.md: filtros em searchParams) — compartilhável, funciona com back/forward do browser.
  */
 export function WindowToggle({ value, paramName = 'window' }: WindowToggleProps) {
   const router = useRouter();

@@ -1,6 +1,5 @@
 /**
- * Data UTC "sem hora", para o campo `@db.Date` do Snapshot. CLAUDE.md
- * invariante #2: nunca deriva de Date local — sempre dos getters UTC,
+ * Data UTC "sem hora", para o campo `@db.Date` do Snapshot. Ver docs/ARQUITETURA.md (TZ=UTC): nunca deriva de Date local — sempre dos getters UTC,
  * mesmo que TZ=UTC já esteja garantido no boot (env.ts). Barato de fazer
  * certo aqui, caro de descobrir errado num gap silencioso de meses depois.
  */

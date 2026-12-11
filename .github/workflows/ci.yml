@@ -31,7 +31,7 @@ jobs:
 
       # Placeholder, nunca um segredo real: nenhum script de build/test conecta
       # de fato em banco ou GitHub — mas api/web usam `dotenv -e ../../.env`
-      # (CLAUDE.md #convenções) e sem o arquivo o comando falha antes de rodar.
+      # e sem o arquivo o comando falha antes de rodar.
       # Mesmos scripts que rodam local (`pnpm build`/`pnpm test`), não uma
       # variante paralela só de CI.
       - name: Create placeholder .env

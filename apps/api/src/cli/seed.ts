@@ -13,7 +13,7 @@ import { GithubGoneError, GithubNotFoundError } from '../github/github.errors';
  * Aplica data/repos.yaml no banco. Idempotente: upsert por githubId. Rodar
  * duas vezes não duplica — só reafirma os valores atuais.
  *
- * Categoria SÓ vem do yaml, nunca da API (curadoria é humana — CLAUDE.md).
+ * Categoria SÓ vem do yaml, nunca da API (curadoria é humana — MODELO-DE-DADOS.md).
  * Todo o resto do Repository vem da API a cada seed, então rodar de novo
  * também resincroniza description/stars/language se mudaram.
  *

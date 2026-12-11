@@ -47,7 +47,7 @@ export interface RepoRowForDetail extends RepoRowForSummary {
 
 /**
  * Repo sem `RepositoryMetrics` (coleta ainda não rodou desde que o repo
- * entrou) é estado normal, não erro (CLAUDE.md #8) — tudo cai em valores
+ * entrou) é estado normal, não erro (REGRAS-DE-NEGOCIO.md §3) — tudo cai em valores
  * "vazio" honestos: stars 0, growthScore null, historyQuality BUILDING.
  */
 export function toRepositorySummary(repo: RepoRowForSummary): RepositorySummary {

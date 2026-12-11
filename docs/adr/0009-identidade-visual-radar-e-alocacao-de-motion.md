@@ -12,8 +12,7 @@ produto, e o uso de componentes premium de Skiper UI, React Bits, Origin Kit e
 Three.js, além do shadcn/ui (mandatório).
 
 Quatro ecossistemas de componente animado numa dashboard de ranking de dados é
-exatamente o tipo de acúmulo que o escopo negativo do projeto (CLAUDE.md,
-"sem over-engineering") existe para evitar. E dark-mode-com-um-acento é,
+exatamente o tipo de acúmulo que o escopo negativo do projeto (ROADMAP.md, "Fora de escopo") existe para evitar. E dark-mode-com-um-acento é,
 segundo a própria orientação de design usada aqui, um dos três clichês em que
 UI gerada por IA cai por padrão — junto com fundo cream+serif e layout
 jornal-com-hairlines. O risco era entregar "tema escuro genérico" com um verbo
