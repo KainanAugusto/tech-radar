@@ -2,11 +2,6 @@ name: CI
 
 on:
   push:
-    # main fica de fora: deploy.yml já chama este workflow via workflow_call
-    # a cada push nela. Sem o branches-ignore, os dois disparavam juntos pro
-    # mesmo ref e competiam pelo mesmo grupo de concurrency abaixo — um dos
-    # dois sempre saía cancelado (verificado: run cancelled sem motivo real).
-    branches-ignore: [main]
   pull_request:
   # Permite deploy.yml chamar este workflow como o gate de qualidade antes de
   # buildar/publicar imagem — mesmo job, sem duplicar os passos em dois arquivos.

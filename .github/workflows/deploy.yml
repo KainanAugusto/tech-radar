@@ -1,13 +1,11 @@
 name: Deploy
 
+# Manual: o deploy real é feito por build de imagem + scp, sem os segredos SSH
+# no GitHub. Disparar por push em main gerava runs vermelhos, então só roda
+# sob demanda (Actions -> Deploy -> Run workflow) e exige os segredos
+# DEPLOY_SSH_* configurados.
 on:
-  push:
-    branches: [main]
-    # Doc pura não muda nada que rode em produção — sem isto, todo ajuste de
-    # texto em docs/ dispara build multi-arch + tentativa de deploy à toa.
-    paths-ignore:
-      - "docs/**"
-      - "**/*.md"
+  workflow_dispatch:
 
 concurrency:
   group: deploy-main
