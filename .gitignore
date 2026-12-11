@@ -25,3 +25,4 @@ pnpm-debug.log*
 .portfolio/
 apps/web/public/demo-*.json
 CLAUDE.md
+.claude/
